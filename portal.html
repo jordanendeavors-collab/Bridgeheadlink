@@ -22,7 +22,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 h1,h2,h3{font-family:Cambria,Caladea,Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .4em}
 a{color:var(--link)}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .top{background:var(--brand);color:#fff;border-bottom:4px solid var(--accent)}
 .top .in{max-width:760px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px}
 .mark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0}
@@ -65,6 +65,12 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;ba
 .bub small{display:block;font-size:12px;opacity:.8;margin-top:3px}
 textarea{width:100%;min-height:80px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
 .demo{background:var(--accent);color:#061a1d;text-align:center;font-weight:700;font-size:14px;padding:6px 16px}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.opts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0}
+.opts label{display:flex;align-items:center;gap:6px;font-weight:400;color:var(--ink);margin:0;font-size:16px}
+.opts input{width:auto;margin:0}
+.hint{font-size:14px;color:var(--mute);margin:2px 0 0}
+details.web summary{cursor:pointer;font-weight:700;color:var(--link)}
 code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:15px}
 </style>
 </head>
@@ -122,6 +128,18 @@ code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:15px}
       <button class="btn p" id="sendBtn" type="button">Send</button>
       <span id="sendMsg" class="note" role="status" aria-live="polite"></span>
       <p class="note" style="margin:8px 0 0">Wayne gets an email when you send. Please don't send passwords or card numbers here.</p>
+    </section>
+
+    <section class="card" aria-labelledby="webH">
+      <h2 id="webH" style="font-size:22px">Your website</h2>
+      <p>Your first site is on Bridgehead, no charge. Fill this in when you have 10 minutes and I'll come back with a plan. Skip anything you're not sure about.</p>
+      <p class="note" id="webLast"></p>
+      <form id="webForm" novalidate>
+        <div id="webFields"></div>
+        <p class="note" style="margin:12px 0 8px">Please don't put passwords or logins here. When we get to your domain or hosting, I'll ask you to add me as a user instead.</p>
+        <button class="btn p big" id="webBtn" type="submit">Send to Wayne</button>
+        <div id="webMsg" role="status" aria-live="polite" style="margin-top:10px"></div>
+      </form>
     </section>
 
     <section class="card" aria-labelledby="itemsH">
@@ -243,6 +261,81 @@ var PORTAL_ENDPOINT = '';   /* the Client Portal Apps Script web app URL (ends i
     }).catch(function () { $('sendBtn').disabled = false; txt($('sendMsg'), ' Could not send. Try again.'); });
   });
 
+  /* website intake: keys must match INTAKE_FIELDS in the Apps Script */
+  var WEB = [
+    { k: 'business', l: 'Business name', t: 'text' },
+    { k: 'what', l: 'What you do, in a sentence or two', t: 'area' },
+    { k: 'services', l: 'Services you offer', t: 'area', h: 'One per line is fine.' },
+    { k: 'area', l: 'Cities or areas you serve', t: 'text' },
+    { k: 'customers', l: 'Who your best customers are', t: 'area' },
+    { k: 'goal', l: 'The main job of the site', t: 'select', o: ['Get phone calls', 'Get form leads', 'Show properties or listings', 'Book appointments', 'Look credible when people search my name', 'Not sure yet'] },
+    { k: 'current', l: 'Current website, if any', t: 'text', h: 'Leave blank if you don’t have one.' },
+    { k: 'domain', l: 'Do you own a domain name?', t: 'select', o: ['Yes', 'No', 'Not sure'] },
+    { k: 'domainName', l: 'Domain you own or want', t: 'text', h: 'For example yourbusiness.com' },
+    { k: 'pages', l: 'Pages you want', t: 'checks', o: ['Home', 'About', 'Services', 'Properties or listings', 'Reviews', 'FAQ', 'Contact', 'Blog or updates'] },
+    { k: 'features', l: 'Features you want', t: 'checks', o: ['Contact form', 'Click to call', 'Booking calendar', 'Map', 'Photo gallery', 'Newsletter signup', 'Spanish version'] },
+    { k: 'look', l: 'Three words for the look and feel', t: 'text', h: 'For example clean, local, trustworthy.' },
+    { k: 'examples', l: 'Websites you like, and what you like about them', t: 'area' },
+    { k: 'colors', l: 'Brand colors, if you have them', t: 'text' },
+    { k: 'logo', l: 'Logo', t: 'select', o: ['I have one', 'I need one', 'Not sure'] },
+    { k: 'photos', l: 'Photos', t: 'select', o: ['I have my own', 'Use stock photos', 'I need photos taken', 'Not sure'] },
+    { k: 'words', l: 'Who writes the words?', t: 'select', o: ['I will', 'Wayne drafts, I edit', 'Not sure'] },
+    { k: 'updates', l: 'Who updates the site after launch?', t: 'select', o: ['Me', 'Wayne', 'Not sure'] },
+    { k: 'when', l: 'When do you want it live?', t: 'select', o: ['As soon as possible', 'Within 30 days', 'In 60 to 90 days', 'No rush'] },
+    { k: 'notes', l: 'Anything else I should know', t: 'area' }
+  ];
+  function buildWeb() {
+    var box = $('webFields'); box.innerHTML = '';
+    WEB.forEach(function (f) {
+      var id = 'w_' + f.k, el;
+      if (f.t === 'checks') {
+        var fs = document.createElement('fieldset'); fs.style.cssText = 'border:0;padding:0;margin:10px 0 0';
+        var lg = mk('legend', '', f.l); lg.style.cssText = 'font-size:15px;font-weight:700;color:var(--mute);margin:0 0 4px;padding:0'; fs.appendChild(lg);
+        var o = mk('div', 'opts'); o.id = id;
+        f.o.forEach(function (v) { var lb = document.createElement('label'); var c = document.createElement('input'); c.type = 'checkbox'; c.value = v; lb.appendChild(c); lb.appendChild(document.createTextNode(v)); o.appendChild(lb); });
+        fs.appendChild(o); box.appendChild(fs); return;
+      }
+      var lab = mk('label', '', f.l); lab.htmlFor = id; box.appendChild(lab);
+      if (f.t === 'select') {
+        el = document.createElement('select'); el.appendChild(new Option('Choose one', ''));
+        f.o.forEach(function (v) { el.appendChild(new Option(v, v)); });
+      } else if (f.t === 'area') { el = document.createElement('textarea'); el.maxLength = 2000; el.style.minHeight = '64px'; }
+      else { el = document.createElement('input'); el.type = 'text'; el.maxLength = 300; }
+      el.id = id; box.appendChild(el);
+      if (f.h) box.appendChild(mk('p', 'hint', f.h));
+    });
+  }
+  function fillWeb(a) {
+    a = a || {};
+    WEB.forEach(function (f) {
+      var v = a[f.k] == null ? '' : String(a[f.k]);
+      if (f.t === 'checks') { var want = v ? v.split(/\s*;\s*/) : []; Array.prototype.forEach.call($('w_' + f.k).querySelectorAll('input'), function (c) { c.checked = want.indexOf(c.value) >= 0; }); }
+      else $('w_' + f.k).value = v;
+    });
+  }
+  function readWeb() {
+    var a = {};
+    WEB.forEach(function (f) {
+      if (f.t === 'checks') a[f.k] = Array.prototype.filter.call($('w_' + f.k).querySelectorAll('input'), function (c) { return c.checked; }).map(function (c) { return c.value; }).join('; ');
+      else a[f.k] = $('w_' + f.k).value.trim();
+    });
+    return a;
+  }
+  buildWeb();
+  $('webForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var a = readWeb();
+    if (!a.business && !a.what) { $('webMsg').innerHTML = '<p class="bad">Add at least your business name or what you do.</p>'; return; }
+    if (DEMO) { $('webMsg').innerHTML = '<p class="note">Preview only, nothing was sent.</p>'; return; }
+    $('webBtn').disabled = true; $('webMsg').innerHTML = '<p class="note">Sending…</p>';
+    api({ action: 'intake', s: getS(), answers: a }).then(function (d) {
+      $('webBtn').disabled = false;
+      if (d.ok) { $('webMsg').innerHTML = '<p class="good">Sent. Wayne has it. You can change anything and send again.</p>'; txt($('webLast'), d.at ? 'Last sent ' + d.at + '.' : ''); }
+      else if (d.error === 'signed out') { setS(''); show('vAsk'); }
+      else $('webMsg').innerHTML = '<p class="bad">' + (d.error === 'busy' ? 'You’ve sent this a few times this hour. Try again later.' : 'Could not send. Try again.') + '</p>';
+    }).catch(function () { $('webBtn').disabled = false; $('webMsg').innerHTML = '<p class="bad">Could not send. Try again.</p>'; });
+  });
+
   /* signed-in view */
   function render(d) {
     var first = (d.name || '').split(' ')[0];
@@ -262,6 +355,8 @@ var PORTAL_ENDPOINT = '';   /* the Client Portal Apps Script web app URL (ends i
       }
       box.appendChild(w);
     });
+    fillWeb(d.intake && d.intake.answers);
+    txt($('webLast'), d.intake && d.intake.at ? 'Last sent ' + d.intake.at + '. Change anything and send again.' : '');
     renderChat(d.messages);
     show('vIn');
     poll();
@@ -323,7 +418,7 @@ var PORTAL_ENDPOINT = '';   /* the Client Portal Apps Script web app URL (ends i
       items: [
         { type: 'Next step', title: 'Pick five target streets', detail: 'Use the owner lookup below and list the addresses you want to reach first.', date: 'Dec 8, 2026' },
         { type: 'Meeting', title: 'Kickoff call', detail: 'Thirty minutes to set goals for the first month.', date: 'Dec 10, 2026' },
-        { type: 'Note', title: 'Website', detail: 'No site yet. First one is on Bridgehead, no charge.' }
+        { type: 'Note', title: 'Website', detail: 'No site yet. First one is on Bridgehead, no charge. Fill in the website form above.' }
       ],
       messages: [
         { from: 'wayne', at: 'Dec 5, 9:02 AM', text: 'Good meeting you. Drop questions here any time.' },
