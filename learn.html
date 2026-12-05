@@ -576,6 +576,116 @@ function readLeads() {
    {t:"AppSheet: a phone app with no code",b:`<ol>
      <li><span class="path">Extensions → AppSheet → Create an app</span> reads your tabs as tables. Clean flat files pay off here.</li>
      <li>Look up a lead, log a touch, snap a photo, all writing back to the same sheet.</li></ol>`}
+  ]},
+ {id:"gs_mls",title:"MLS & Listing Leads",level:"int",icon:"🏠",
+  blurb:"What the MLS is, what you can and can't use, and the public records that fill the gaps.",
+  ei:"Listing data belongs to whoever licensed it. Use it inside its rules, and when you aren't sure, ask before you copy it anywhere.",
+  slides:[
+   {t:"What the MLS is",b:`<ol>
+     <li>The <b>MLS</b> (Multiple Listing Service) is the agents' shared database of homes for sale. In the Phoenix area it's run by a regional MLS that agents join.</li>
+     <li>Access comes through a licensed agent or broker who belongs to it. You can't buy a login on your own.</li>
+     <li>Listing sites like Zillow and Redfin show much of it, under their own terms. Browse them by hand; their terms don't allow automated reading.</li>
+     <li>The path for you: partner with an agent who shares the leads their MLS rules allow, in writing.</li></ol>
+     <p>MLS and data-sharing rules vary. Your agent partner and their MLS decide, and Wayne's attorney reviews any agreement.</p>`},
+   {t:"Leads hiding in listings",b:`<ol>
+     <li><b>FSBO</b> (For Sale By Owner): no agent, often open to help.</li>
+     <li><b>Expired</b> and <b>withdrawn</b>: didn't sell, owner may want another plan, like renting it out.</li>
+     <li><b>Price cuts</b> and <b>long days on market</b>: motivated owners.</li>
+     <li><b>New construction</b> in growth areas: future short-term rentals.</li>
+     <li>Log each one with where you saw it and the date. A lead with no source is a rumor.</li></ol>`},
+   {t:"Public records that fill the gaps",b:`<ol>
+     <li><b>County assessor</b>: owner name on record, parcel, size, year built. Public, free to search by hand.</li>
+     <li><b>County recorder</b>: recent sales and deeds.</li>
+     <li><b>City short-term rental licenses</b>: many Arizona cities license rentals. Check your city's page to see what it publishes.</li>
+     <li>Owner name ≠ permission to contact. Mail is fine. Texts and calls need their OK first, and some numbers are on the Do Not Call list.</li></ol>`},
+   {t:"A listing tracker in Sheets",b:`<ol>
+     <li>Columns: <code>Listing_ID · Address · Type (FSBO, Expired, New build) · Price · Listed · Days_on_market · Source · Seen_on · Status</code>.</li>
+     <li>Days on market: <code>=IF(E2="","",TODAY()-E2)</code>.</li>
+     <li>Flag long ones: conditional formatting, custom formula <code>=$F2&gt;90</code>.</li>
+     <li>Count by type: <code>=COUNTIFS(C:C,"Expired",I:I,"New")</code>.</li>
+     <li>Never paste a whole MLS export into a shared sheet. Keep only what your agreement allows.</li></ol>`}
+  ]},
+ {id:"gs_permits",title:"Permits & New Builds",level:"int",icon:"🏗️",
+  blurb:"Building permits tell you what's coming months before it opens or lists.",
+  ei:"Public record means anyone can read it, not that every use is fair. Use permits to find out who's building, then reach out the polite way.",
+  slides:[
+   {t:"Why permits are leads",b:`<ol>
+     <li>A permit is filed before the work starts. New home, new store, big remodel: you see it first.</li>
+     <li>New homes in a growth area → future rentals and hosts. New shops → businesses that need websites.</li>
+     <li>Each city runs its own portal (Gilbert, Mesa, Chandler, Phoenix). The county covers the unincorporated areas.</li></ol>`},
+   {t:"Where to look",b:`<ol>
+     <li><b>Your city's permit portal</b>: search new permits by date and type.</li>
+     <li><b>Maricopa County weekly permit activity</b>: a search tool by year and week for unincorporated county. The county marks it unofficial.</li>
+     <li><b>US Census Building Permits Survey</b>: monthly counts by state, metro, county and city. Shows where building is growing, not who.</li>
+     <li><b>LoopNet</b>: commercial space for sale and lease. A new tenant name means a buildout is coming. Browse by hand.</li></ol>`},
+   {t:"The weekly permit scan",b:`<ol>
+     <li>Same day each week (Monday works). Open each portal, filter to the last 7 days.</li>
+     <li>Search for: <i>new single family</i>, <i>commercial</i>, <i>tenant improvement</i>, <i>restaurant</i>, <i>retail</i>.</li>
+     <li>Log each hit: <code>Permit_No · City · Type · Address · Filed · Source · Next_step</code>.</li>
+     <li>Log the scan itself in a Scan_Log tab: date, source, hits found. Zero hits is a real result; write it down.</li></ol>`},
+   {t:"Count it in Sheets",b:`<ol>
+     <li>New permits this week: <code>=COUNTIFS(Permits!E:E,"&gt;="&amp;TODAY()-7)</code>.</li>
+     <li>By city: a pivot with City in Rows and COUNTA of Permit_No in Values.</li>
+     <li>Stale ones: <code>=FILTER(Permits!A:G,Permits!G:G="",Permits!E:E&lt;TODAY()-14)</code>, logged two weeks ago with no next step.</li></ol>`}
+  ]},
+ {id:"gs_franchise",title:"Franchise & Expansion Signals",level:"int",icon:"🏢",
+  blurb:"Spot businesses about to open in your area: future clients for websites and services.",
+  ei:"Signals are guesses until you check them. Mark what you've confirmed and what you've only read.",
+  slides:[
+   {t:"The expansion trail",b:`<ol>
+     <li><b>Announced</b>: news says a brand is coming to Arizona.</li>
+     <li><b>Site picked</b>: a lease on LoopNet or a land sale.</li>
+     <li><b>Permit filed</b>: the city portal shows it.</li>
+     <li><b>Building</b>: walls up, signs on the fence.</li>
+     <li><b>Opening</b>: hiring posts, grand-opening dates.</li>
+     <li>The earlier you spot it, the more time you have to help.</li></ol>`},
+   {t:"FDDs: the franchise's own plans",b:`<ol>
+     <li>Every franchise must give buyers an <b>FDD</b> (Franchise Disclosure Document).</li>
+     <li><b>Item 20</b> lists outlet counts by state, including openings planned.</li>
+     <li>FDD Exchange shares FDDs after a free sign-up (one view a day on the free plan). Some states post FDDs from their franchise registrations.</li>
+     <li>Public companies also report expansion in their yearly 10-K filings on SEC EDGAR.</li></ol>`},
+   {t:"Google Alerts do the watching",b:`<ol>
+     <li>Go to <span class="path">google.com/alerts</span>. Type a search, then <b>Show options</b>: How often (daily), Sources, Region.</li>
+     <li>Good starters:<br><code>"new location" Gilbert OR Mesa OR Chandler</code><br><code>"grand opening" Gilbert Arizona</code><br><code>"short-term rental" Gilbert OR Phoenix</code><br><code>franchise "coming soon" Arizona</code></li>
+     <li>Use quotes for exact phrases and OR in capitals.</li>
+     <li>Send alerts to a Gmail label (lesson: filters) so they don't bury your inbox.</li></ol>`},
+   {t:"A signals pipeline",b:`<ol>
+     <li>Columns: <code>Signal_ID · Business · Type · City · Stage · Source · Seen_on · Confirmed (Y/N) · Next_step</code>.</li>
+     <li>Stage dropdown: Announced, Site picked, Permit filed, Building, Opening.</li>
+     <li>Funnel count: <code>=COUNTIF(E:E,"Permit filed")</code> for each stage, on a Report tab.</li>
+     <li>Trade shows and franchise expos go on your calendar with the Follow-ups calendar from Forms & Calendar.</li></ol>`}
+  ]},
+ {id:"gs_command",title:"Build Your Lead Command Center",level:"adv",icon:"🛰️",
+  blurb:"Put listings, permits and signals in one Sheet with a daily checklist and a Monday email to yourself.",
+  ei:"Real data only. A blank dashboard is honest; a full one with made-up numbers misleads everyone who trusts it, starting with you.",
+  slides:[
+   {t:"The layout",b:`<ol>
+     <li>One file: <code>Business · Lead Command Center · YYYY</code>.</li>
+     <li>Tabs: <b>Sources</b> (where you look, how often), <b>Scan_Log</b>, <b>Listings</b>, <b>Permits</b>, <b>Signals</b>, <b>Leads</b>, <b>Report</b>, <b>README</b>.</li>
+     <li>Leads get a key (<code>L-0001</code>). When a listing, permit or signal turns into a real person to talk to, it moves to Leads with its source.</li></ol>`},
+   {t:"The daily checklist",b:`<ol>
+     <li>A Checklist tab: task in A, checkbox in B (<span class="path">Insert → Checkbox</span>), priority in C.</li>
+     <li>Tasks: check Alerts label · city permit portal · listings by hand · update the tabs · set next steps.</li>
+     <li>Done count: <code>=COUNTIF(B2:B10,TRUE)&amp;" of "&amp;COUNTA(A2:A10)</code>.</li>
+     <li>A script can untick the boxes each night so tomorrow starts fresh.</li></ol>`},
+   {t:"The Report tab",b:`<ol>
+     <li>This week's scans: <code>=COUNTIFS(Scan_Log!A:A,"&gt;="&amp;TODAY()-7)</code>.</li>
+     <li>New leads this week, leads by source (pivot), stage funnel from Signals.</li>
+     <li>One chart: leads per week. Start the axis at zero.</li>
+     <li>Every number traces back to a row with a source and date. If you can't trace it, delete it.</li></ol>`},
+   {t:"Monday email to yourself",b:`<pre>function mondaySummary(){
+  const ss=SpreadsheetApp.getActive();
+  const since=new Date(Date.now()-7*864e5);
+  const count=n=>ss.getSheetByName(n).getDataRange().getValues()
+    .slice(1).filter(r=>r[0] &amp;&amp; new Date(r[4])&gt;=since).length;
+  const body=['Listings: '+count('Listings'),
+    'Permits: '+count('Permits'),'Signals: '+count('Signals')].join('\\n');
+  MailApp.sendEmail(Session.getActiveUser().getEmail(),
+    'Lead Command Center: last 7 days',body);
+}</pre>
+     <ol><li>Column E holds the date on each tab in this example. Match it to yours.</li>
+     <li>Trigger: <span class="path">Triggers → Add → mondaySummary → Time-driven → Week timer → Monday</span>.</li>
+     <li>It emails only you. Test on a copy first.</li></ol>`}
   ]}
 ];
 
@@ -780,6 +890,16 @@ const DECKS_GS={
   ["Imported columns in QUERY(IMPORTRANGE()) are called…","Col1, Col2, Col3…"],
   ["What breaks a spilling FILTER?","Anything typed in its landing zone → #REF!."]
  ],
+ "Lead Programs":[
+  ["Who can get into the MLS?","Licensed agents and brokers who belong to it. You get listing leads through an agent partner, inside their MLS rules."],
+  ["Four listing types worth watching.","FSBO, expired or withdrawn, price cuts or long days on market, and new construction."],
+  ["Where's the owner of record for a home?","The county assessor's parcel search. Public, searched by hand."],
+  ["Why do permits make good leads?","They're filed before work starts, so you see a new home or shop months early."],
+  ["Which FDD item shows a franchise's outlets by state?","Item 20."],
+  ["Exact phrase and either word in a Google Alert.","Quotes for the phrase, OR in capitals: \"grand opening\" Gilbert OR Mesa"],
+  ["Zero hits on this week's permit scan. Log it?","Yes. A scan with no hits is a real result."],
+  ["The dashboard looks empty. Fill it with sample numbers?","No. Real data only. Blank is honest."]
+ ],
  "Apps Script":[
   ["Open the script editor from a Sheet.","Extensions → Apps Script."],
   ["Write to the log.","Logger.log('text') and check the Execution log."],
@@ -942,6 +1062,16 @@ const SOPS=[
    <li>No "anyone with the link" on files with names, phones or emails.</li>
    <li>Glance at Version history: every edit is someone you know.</li>
    <li>Note the date on the README tab.</li>
+  </ol>`},
+ {id:"CL-06",tk:"gs",t:"Weekly lead scan",body:`
+  <ol>
+   <li><b>Alerts</b>: read the Gmail label. Log anything new in Signals with the source and date.</li>
+   <li><b>Permits</b>: your city's portal, last 7 days. Log hits in Permits.</li>
+   <li><b>Listings</b>: FSBO, expired and price cuts, browsed by hand. Log in Listings.</li>
+   <li><b>Scan_Log</b>: one row per source checked, hits found, even when it's zero.</li>
+   <li><b>Promote</b>: anything with a real person to talk to moves to Leads with a key and a next step.</li>
+   <li><b>Contact rules</b>: mail is fine; texts and calls only with their OK; marketing email follows CAN-SPAM.</li>
+   <li><b>Check</b>: every number on Report traces back to a row with a source.</li>
   </ol>`}
 ];
 
@@ -958,6 +1088,10 @@ const GUIDES=[
    <li><b>Whiteboard:</b> Leads, Touches, History on Lead_ID; MAXIFS for last contact; why history is never erased.</li>
    <li><b>Script:</b> hello → menu → onEdit logger → email yourself → daily trigger → read your Lead Kit.</li>
    <li>Deck: <b>Apps Script</b> to 100%; <b>Good Habits</b> before every exam.</li></ul>`},
+ {tk:"gs",t:"Lead Programs Study Guide",body:`<ul>
+   <li><b>Know cold:</b> who can use the MLS; four listing types; assessor vs recorder; why permits come first; FDD Item 20.</li>
+   <li><b>Build once:</b> Sources, Scan_Log, Permits and Signals tabs with dropdowns; three Google Alerts sent to a label; the Monday email to yourself.</li>
+   <li>Deck: <b>Lead Programs</b> to 100%. Run checklist CL-06 for two weeks.</li></ul>`},
  {tk:"xl",t:"Excel Beginner Study Guide",body:`<ul>
    <li><b>Know cold:</b> workbook, sheet, cell; why AutoSave needs OneDrive; Ctrl+T and what Tables give you.</li>
    <li><b>Hands-on:</b> a named Table; a calculated column; a validation list; a formula color rule.</li>
