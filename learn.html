@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Bridgehead · Learning Lab</title>
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{
+  --navy:#f4f7f6; --panel:#ffffff; --panel2:#eef4f2; --line:#d6e0df; --well:#eef3f2;
+  --gold:#00626c; --gold2:#004C54; --bad:#b3261e; --btn:#004C54; --btnInk:#ffffff;
+  --xl-green:#217346; --xl-green2:#1d6b3f; --gs-green:#0b7a45; --gs-green2:#0b7a45;
+  --accent:var(--gs-green); --accent2:var(--gs-green2);
+  --ink:#0f2326; --dim:#4f5f62; --eibg:rgba(0,98,108,.07);
+  --mono:ui-monospace,'SFMono-Regular',Consolas,'Courier New',monospace;
+  --serif:Cambria,Caladea,Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --navy:#061a1d; --panel:#0b2529; --panel2:#12333a; --line:#1f4449; --well:#04161a;
+  --gold:#B6D63C; --gold2:#cfe86a; --bad:#ff8a80; --btn:#B6D63C; --btnInk:#061a1d;
+  --xl-green:#2f8f5a; --xl-green2:#5cc48a; --gs-green:#1fa463; --gs-green2:#5fd394;
+  --ink:#e6f0ee; --dim:#a9bfbc; --eibg:rgba(182,214,60,.08); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --navy:#061a1d; --panel:#0b2529; --panel2:#12333a; --line:#1f4449; --well:#04161a;
+  --gold:#B6D63C; --gold2:#cfe86a; --bad:#ff8a80; --btn:#B6D63C; --btnInk:#061a1d;
+  --xl-green:#2f8f5a; --xl-green2:#5cc48a; --gs-green:#1fa463; --gs-green2:#5fd394;
+  --ink:#e6f0ee; --dim:#a9bfbc; --eibg:rgba(182,214,60,.08); color-scheme:dark}
+.themebtn{background:none;border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:7px 10px;font-size:12px;font-family:var(--mono)}
+.themebtn:hover{border-color:var(--accent);color:var(--ink)}
+.gate-links{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:13px}
+.side-links{display:flex;gap:8px;margin-top:10px}
+.side-links a,.side-links button{flex:1;text-align:center;font-size:11px;font-family:var(--mono);padding:8px 4px;border:1px solid var(--line);border-radius:6px;color:var(--dim);background:none;text-decoration:none}
+.trackpill button.t-xl.active,.trackpill button.t-gs.active{color:#fff}
+body[data-track="xl"]{--accent:var(--xl-green);--accent2:var(--xl-green2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--navy);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+button{font-family:var(--sans);cursor:pointer}
+h1,h2,h3{font-family:var(--serif)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.bridge-rail{height:4px;background:linear-gradient(90deg,var(--xl-green) 0%,var(--gs-green2) 100%);border-radius:2px}
+a{color:var(--accent2)}
+code,.code{font-family:var(--mono);background:var(--well);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.9em;color:var(--gold2)}
+pre.code{display:block;padding:12px 14px;overflow-x:auto;white-space:pre;line-height:1.5;margin:10px 0}
+/* ---------- LOGIN ---------- */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--navy)}
+.gate-card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:34px 30px}
+.gate-card .logo{font-size:36px;text-align:center;letter-spacing:6px}
+.gate-card h1{font-size:25px;text-align:center;margin:8px 0 2px}
+.gate-card .sub{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);margin-bottom:18px}
+.gate-card .bridge-rail{margin:0 auto 22px;width:70%}
+.gate-card label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gold);margin:14px 0 6px;text-transform:uppercase}
+.gate-card select,.gate-card input{width:100%;padding:11px 12px;background:var(--well);border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:15px}
+.gate-card select:focus,.gate-card input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:6px}
+#enterBtn{width:100%;margin-top:22px;padding:13px;background:var(--btn);border:0;border-radius:6px;color:var(--btnInk);font-weight:bold;font-size:15px;letter-spacing:.06em}
+#enterBtn:hover{filter:brightness(1.12)}
+#gateErr{display:none;margin-top:12px;color:var(--bad);font-family:var(--mono);font-size:12px;text-align:center}
+.gate-tracks{display:flex;justify-content:center;gap:10px;margin-top:20px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim)}
+.gate-tracks span{border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+/* ---------- SHELL ---------- */
+#app{display:none;min-height:100vh}
+#app.open{display:grid;grid-template-columns:236px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:6px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.brand .b-ico{font-size:24px}
+.brand .b-name{font-family:var(--serif);font-weight:bold;font-size:15px;line-height:1.2}
+.brand .b-user{font-family:var(--mono);font-size:10px;color:var(--gold)}
+.trackpill{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.trackpill button{flex:1;background:none;border:0;color:var(--dim);padding:9px 4px;font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.trackpill button.active{color:#fff;font-weight:bold}
+.trackpill button.t-xl.active{background:var(--xl-green)}
+.trackpill button.t-gs.active{background:var(--gs-green)}
+nav button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;color:var(--dim);padding:9px 10px;font-size:14px}
+nav button:hover{background:var(--panel2);color:var(--ink)}
+nav button.active{background:var(--panel2);color:var(--ink);border-left:3px solid var(--accent)}
+nav button:focus-visible{outline:2px solid var(--accent)}
+nav .done-dot{margin-left:auto;color:var(--accent2);font-size:12px}
+#signout{margin-top:14px;width:100%;padding:9px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.12em}
+#signout:hover{border-color:var(--bad);color:var(--bad)}
+main{padding:30px clamp(16px,4vw,46px) 80px;max-width:1080px}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vhead h2{font-size:30px;margin:4px 0 4px}
+.vhead p.lede{color:var(--dim);margin-bottom:8px}
+.vhead .bridge-rail{max-width:220px;margin-bottom:26px}
+/* ---------- COMPONENTS ---------- */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{color:var(--dim);font-size:14px}
+.card.click{cursor:pointer;transition:border-color .15s}
+.card.click:hover{border-color:var(--accent)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.stat .n{font-size:30px;font-family:var(--serif);color:var(--gold2)}
+.stat .l{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;border-radius:20px;padding:3px 9px;border:1px solid var(--line);color:var(--dim);margin-right:6px}
+.tag.beg{border-color:var(--accent);color:var(--accent2)}
+.tag.int{border-color:var(--gold);color:var(--gold2)}
+.tag.adv{border-color:var(--bad);color:var(--bad)}
+.tag.txl{border-color:var(--xl-green);color:var(--xl-green2)}
+.tag.tgs{border-color:var(--gs-green);color:var(--gs-green2)}
+.ei{border-left:4px solid var(--gold);background:var(--eibg);border-radius:0 8px 8px 0;padding:12px 16px;margin:18px 0}
+.ei .ei-t{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.ei p{font-size:14px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-align:left;border-bottom:2px solid var(--line);padding:9px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;color:var(--ink)}
+td .why{color:var(--dim);font-size:13px}
+tr:hover td{background:var(--panel2)}
+.searchbox{width:100%;max-width:420px;padding:11px 14px;background:var(--well);border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:14px;margin-bottom:16px}
+.searchbox:focus{outline:2px solid var(--accent)}
+/* slides */
+.slide-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;min-height:300px}
+.slide-wrap .s-mod{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--accent2);text-transform:uppercase}
+.slide-wrap h3{font-size:22px;margin:6px 0 12px}
+.slide-body{color:var(--ink);font-size:15px}
+.slide-body ol{margin:8px 0 8px 22px}
+.slide-body ol li{margin:7px 0}
+.slide-body .path{font-family:var(--mono);color:var(--gold2);font-size:.92em}
+.slide-nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.slide-nav button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:9px 18px;font-size:14px}
+.slide-nav button:hover{border-color:var(--accent)}
+.slide-nav .pos{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.rec-note{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+/* flashcards */
+.fc-decksel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.fc-decksel button{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:7px 14px;font-size:13px}
+.fc-decksel button.active{border-color:var(--accent);color:var(--accent2)}
+.fc-stage{perspective:1200px;max-width:640px}
+.fc-card{position:relative;width:100%;min-height:230px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc-card.flip{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;justify-content:center}
+.fc-face.back{transform:rotateY(180deg);border-color:var(--accent)}
+.fc-face .fc-lab{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.fc-face .fc-txt{font-size:17px;line-height:1.5}
+.fc-controls{display:flex;gap:10px;margin-top:14px;max-width:640px}
+.fc-controls button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:10px;font-size:14px}
+.fc-controls button:hover{border-color:var(--accent)}
+.fc-pos{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:8px}
+/* exams */
+.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.q .q-t{font-weight:bold;margin-bottom:10px}
+.q label{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--ink)}
+.q label:hover{background:var(--panel2)}
+.q input{margin-top:3px;accent-color:var(--accent)}
+.q .expl{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px}
+.q.graded.ok{border-color:var(--accent)}
+.q.graded.bad{border-color:var(--bad)}
+.q.graded .expl{display:block}
+.expl .ans{color:var(--accent2);font-family:var(--mono);font-size:12px}
+.expl .why2{color:var(--dim)}
+#gradeBtn{background:var(--btn);border:0;border-radius:6px;color:var(--btnInk);font-weight:bold;padding:13px 30px;font-size:15px}
+#examScore{font-family:var(--serif);font-size:22px;margin:16px 0;color:var(--gold2)}
+/* sop / guides */
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+summary{cursor:pointer;padding:15px 18px;font-weight:bold;font-size:15px;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+summary::before{content:"▸";color:var(--accent2);transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details .d-body{padding:0 20px 18px;color:var(--ink);font-size:14px}
+details .d-body ol,details .d-body ul{margin:6px 0 10px 22px}
+details .d-body li{margin:5px 0}
+.sop-meta{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+.mark-btn{margin-top:22px;background:none;border:1px solid var(--accent);color:var(--accent2);border-radius:6px;padding:10px 18px;font-size:13px;font-family:var(--mono);letter-spacing:.08em}
+.mark-btn.donez{border-color:var(--gold);color:var(--gold2)}
+.progressbar{height:8px;background:var(--well);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+#menuToggle{display:none}
+@media(max-width:840px){
+  #app.open{grid-template-columns:1fr}
+  aside{position:fixed;z-index:50;left:0;top:0;width:250px;transform:translateX(-100%);transition:transform .2s}
+  aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+  #menuToggle{display:block;position:fixed;z-index:60;top:12px;right:12px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 13px;font-size:16px}
+  main{padding-top:60px}
+}</style>
+</head>
+<body data-track="gs">
+
+<!-- ================= START ================= -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="logo">📗📊</div>
+    <h1>Learning Lab</h1>
+    <div class="sub">BRIDGEHEAD · GOOGLE WORKSPACE · EXCEL · APPS SCRIPT</div>
+    <div class="bridge-rail"></div>
+    <label for="gTrack">Start with (switch any time)</label>
+    <select id="gTrack">
+      <option value="gs">📗 Google: Drive, Gmail, Forms, Sheets, Apps Script</option>
+      <option value="xl">📊 Excel</option>
+    </select>
+    <label for="gLevel">Your level</label>
+    <select id="gLevel">
+      <option value="beginner">Beginner: new to this</option>
+      <option value="intermediate">Intermediate: formulas and analysis</option>
+      <option value="advanced">Advanced: databases and automation</option>
+    </select>
+    <label for="gName">First name (optional)</label>
+    <input id="gName" autocomplete="off" placeholder="So the lab can greet you">
+    <div class="hint">Your progress stays on this device only.</div>
+    <button id="enterBtn">START LEARNING</button>
+    <div class="gate-links"><a href="/portal">← Back to your client page</a><button class="themebtn" type="button" data-theme-toggle>Light / dark</button></div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<button id="menuToggle" aria-label="Toggle menu">☰</button>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="b-ico" id="brandIco">📗</div>
+      <div><div class="b-name" id="brandName">Google Workspace</div><div class="b-user" id="whoami">—</div></div>
+    </div>
+    <div class="trackpill">
+      <button class="t-gs" onclick="setTrack('gs')">📗 GOOGLE</button>
+      <button class="t-xl" onclick="setTrack('xl')">📊 EXCEL</button>
+    </div>
+    <nav id="nav"></nav>
+    <button id="signout">CHANGE LEVEL</button>
+    <div class="side-links"><a href="/portal">Client page</a><button type="button" data-theme-toggle>Light / dark</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+/* Safe storage: localStorage with an in-memory fallback */
+const memStore = {};
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return memStore[k] ?? null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ memStore[k]=v; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
+};
+const PROG_KEY='bh_learn_prog_v1', USER_KEY='bh_learn_user_v1';
+function getProg(){ try{ return JSON.parse(store.get(PROG_KEY)||'{}'); }catch(e){ return {}; } }
+function setProg(p){ store.set(PROG_KEY, JSON.stringify(p)); }
+function markDone(id,val){ const p=getProg(); p[id]=val===undefined?true:val; setProg(p); renderNav(); }
+
+/* Light / dark, shared with the rest of the Bridgehead site */
+function curTheme(){ const a=document.documentElement.getAttribute('data-theme'); if(a) return a;
+  try{ return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }catch(e){ return 'light'; } }
+document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.addEventListener('click',()=>{
+  const t=curTheme()==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',t);
+  try{ localStorage.setItem('bh_site_theme',t); }catch(e){} }));
+
+/* =============================================================
+   SHARED CONTENT — the Bridge works for both tracks
+============================================================= */
+const BRIDGE=[
+ ["Autosave / versions","AutoSave only when the file lives on OneDrive; File → Info → Version History","Always on; File → Version history → name key versions","Both keep a history of every change, but Excel only does it when the file is saved to the cloud."],
+ ["Sharing a file","Emailing copies multiplies versions; co-authoring needs OneDrive","Share button → Viewer / Commenter / Editor per person","One copy everyone works from. Nobody works a stale lead list."],
+ ["Multiple people editing","Co-authoring in Microsoft 365 (cloud-saved files only)","Built in: live cursors, edits at the same time","Sheets does it out of the box; Excel does it when the file is stored in the cloud."],
+ ["Tables","Ctrl+T: structured refs, auto-expand, calculated columns","Format → Convert to table (chips, filters, grouping)","Tables are the foundation of clean data on both."],
+ ["XLOOKUP","=XLOOKUP(...)","Same: =XLOOKUP() works in Sheets","Learn it once, use it on both."],
+ ["Dynamic array spill","Spills natively; #SPILL! if blocked; refer to spills with F2#","Many functions spill; wrap others in ARRAYFORMULA()","The number one reason 'it worked in Excel but not Sheets.'"],
+ ["Power Query","Data → Get & Transform: the data-cleaning powerhouse","No direct twin: QUERY(), IMPORTRANGE() or Apps Script","The biggest gap between the two. QUERY() covers most small-business needs."],
+ ["Power Pivot / Data Model","Relationships between tables, measures","Connected Sheets (BigQuery) at scale; IMPORTRANGE + QUERY for small files","A one-person business rarely needs more than joins by key."],
+ ["Macros / scripting","VBA (Alt+F11) or Office Scripts in 365","Apps Script (JavaScript): Extensions → Apps Script","Both have a recorder that writes editable code for you. Free lessons."],
+ ["Macro recorder","View → Macros → Record (VBA) or Automate tab (Office Scripts)","Extensions → Macros → Record macro","Read every recorded macro. That's how the language sinks in."],
+ ["Pivot tables","Insert → PivotTable, calculated fields, GETPIVOTDATA","Insert → Pivot table (simpler, with suggested pivots)","Same idea, slightly different buttons."],
+ ["Slicers","Insert → Slicer + Timeline (dates)","Data → Add a slicer","Near identical. Great on a one-page dashboard."],
+ ["Conditional formatting","Home → Conditional Formatting → Use a formula","Format → Conditional formatting → Custom formula is","Custom formulas copy across almost word for word."],
+ ["Data validation","Data → Data Validation → List","Data → Data validation; dropdowns show as colored chips","Chips make a status column readable on a phone."],
+ ["Link workbooks","External references: fragile when files move","=IMPORTRANGE(url, \"Tab!A:F\"): live link","Sheets wins here; in Excel use Power Query connections instead."],
+ ["SQL-style questions","Power Query (Merge, Group By): no in-cell SQL","=QUERY(range,\"SELECT A,C WHERE E='Talking'\")","QUERY is the most valuable Sheets-only skill."],
+ ["Forms intake","Microsoft Forms → Excel workbook","Google Forms → answers land in a Sheet tab","No retyping on either. Pick the platform your file lives on."],
+ ["Protect cells","Review → Protect Sheet / Allow Edit Ranges","Data → Protect sheets and ranges","Lock the formulas; leave the entry columns open."],
+ ["Keyboard shortcuts","The home of Ctrl+Arrow, F4, Ctrl+Shift+L","Most transfer; Ctrl+/ shows them all; turn on compatible shortcuts","Turn compatibility on in Sheets and most Excel habits just work."],
+ ["Size limits","About 17 billion cells (memory is the real limit)","10 million cells per file","Split old years into archive files either way."],
+ ["Offline work","Built in","Needs Google Docs Offline turned on first","Set it up before you need it, not after."],
+ ["Mini in-cell charts","Insert → Sparklines","=SPARKLINE(range)","Same result: a trend line next to every row."],
+ ["Scheduled automation","Office Scripts + Power Automate (VBA can't schedule itself)","Apps Script time-driven triggers","Both can send you a 7 AM summary while you sleep."],
+ ["Platform-only power tools","Power Query, Data Model, LAMBDA, structured refs, Timelines","QUERY, IMPORTRANGE, ARRAYFORMULA, SORTN, GOOGLETRANSLATE","Learn the extras on the platform you're using. That's what the two tracks are for."]
+];
+
+const FORMULAS=[
+ {tr:"both",cat:"Lookup",n:"XLOOKUP",s:"=XLOOKUP(lookup, lookup_range, return_range, [if_missing])",ex:"=XLOOKUP(B2, Leads!A:A, Leads!F:F, \"Not found\") pulls a lead's next follow-up date by Lead ID. Same in Excel and Sheets."},
+ {tr:"both",cat:"Lookup",n:"VLOOKUP",s:"=VLOOKUP(key, range, col_index, FALSE)",ex:"Older lookups you'll still see in shared files. Always end with FALSE for an exact match; the default guesses and gives wrong numbers quietly."},
+ {tr:"both",cat:"Lookup",n:"INDEX + MATCH",s:"=INDEX(return_col, MATCH(key, key_col, 0))",ex:"Looks left, which VLOOKUP can't: find a Lead ID from a phone number column to its right."},
+ {tr:"both",cat:"Lookup",n:"FILTER",s:"=FILTER(range, condition, [condition2 / if_empty])",ex:"=FILTER(Leads!A:G, (Leads!E:E=\"Talking\")*(Leads!D:D=\"Gilbert\")) in Excel; Sheets takes each condition as its own argument. Both spill live results."},
+ {tr:"gs",cat:"Query / Data",n:"QUERY",s:"=QUERY(range, \"SELECT ... WHERE ... ORDER BY ...\")",ex:"=QUERY(Leads!A:G,\"SELECT A,B,F WHERE E='Talking' ORDER BY F\") is an instant follow-up list. Excel's answer is Power Query, not a formula."},
+ {tr:"gs",cat:"Query / Data",n:"IMPORTRANGE",s:"=IMPORTRANGE(\"sheet_url\", \"Tab!A1:F\")",ex:"A live link between files: pull your price list into every proposal sheet. Excel's version is a Power Query connection."},
+ {tr:"both",cat:"Query / Data",n:"UNIQUE",s:"=UNIQUE(range)",ex:"=UNIQUE(Leads!C:C) gives a clean list of every lead source you've used. Both platforms spill it."},
+ {tr:"gs",cat:"Query / Data",n:"SORTN",s:"=SORTN(range, n, mode, sort_col, ascending)",ex:"=SORTN(Bookings!B:F, 5, 0, 5, FALSE) shows your five biggest bookings. Excel route: =TAKE(SORT(...), 5)."},
+ {tr:"gs",cat:"Array",n:"ARRAYFORMULA",s:"=ARRAYFORMULA(expression)",ex:"=ARRAYFORMULA(IF(A2:A=\"\",\"\",D2:D*E2:E)) fills a whole Total column with one formula. Modern Excel doesn't need it; it spills on its own."},
+ {tr:"xl",cat:"Array",n:"Structured references",s:"=[@Nights]*[@Rate]   ·   =SUM(Bookings[Total])",ex:"Inside an Excel Table (Ctrl+T), formulas read like sentences and fill every new row on their own."},
+ {tr:"xl",cat:"Array",n:"LAMBDA",s:"=LAMBDA(x, y, calculation)  → named in Name Manager",ex:"Define NETNIGHTLY once, then reuse =NETNIGHTLY([@Rate],[@Fees]) everywhere. Custom functions with no VBA."},
+ {tr:"both",cat:"Math / Count",n:"SUMIFS",s:"=SUMIFS(sum_range, crit_range1, crit1, ...)",ex:"=SUMIFS(Bookings!F:F, Bookings!B:B,\"Casita\", Bookings!G:G,\"Airbnb\") totals one property's Airbnb income."},
+ {tr:"both",cat:"Math / Count",n:"COUNTIFS",s:"=COUNTIFS(range1, crit1, range2, crit2)",ex:"=COUNTIFS(Leads!E:E,\"Won\",Leads!C:C,A2) counts won deals per lead source, so you know where to spend your time."},
+ {tr:"both",cat:"Math / Count",n:"MAXIFS",s:"=MAXIFS(max_range, crit_range, crit)",ex:"=MAXIFS(Touches!C:C, Touches!B:B, A2) finds the last time you contacted a lead."},
+ {tr:"both",cat:"Text",n:"TEXTJOIN",s:"=TEXTJOIN(delim, ignore_empty, range)",ex:"Join a lead's tags into one line for a note or an email."},
+ {tr:"both",cat:"Text",n:"SPLIT / TEXTSPLIT",s:"Sheets: =SPLIT(A2,\"-\")   ·   Excel: =TEXTSPLIT(A2,\"-\")",ex:"Break 'GIL-2026-031' into area / year / number columns. Same job, different name."},
+ {tr:"both",cat:"Text",n:"TRIM & CLEAN",s:"=TRIM(CLEAN(A2))",ex:"Strip invisible junk from pasted lists before your lookups mysteriously fail."},
+ {tr:"both",cat:"Logic",n:"IFERROR",s:"=IFERROR(formula, fallback)",ex:"=IFERROR(XLOOKUP(...), \"CHECK ID\") shows a readable flag instead of #N/A."},
+ {tr:"both",cat:"Logic",n:"IFS",s:"=IFS(cond1, val1, cond2, val2, ...)",ex:"=IFS(G2>=10000,\"Big\",G2>=3000,\"Medium\",TRUE,\"Small\") sizes a deal without nested IFs."},
+ {tr:"both",cat:"Logic",n:"LET",s:"=LET(name, value, expression)",ex:"Name a subtotal once and reuse it: faster sheets, and formulas you can still read in six months."},
+ {tr:"both",cat:"Dates",n:"NETWORKDAYS",s:"=NETWORKDAYS(start, end, [holidays])",ex:"Business days from first contact to signed deal: the honest number."},
+ {tr:"both",cat:"Dates",n:"WORKDAY",s:"=WORKDAY(start, days)",ex:"=WORKDAY(C2, 3) sets the follow-up date three business days out."},
+ {tr:"both",cat:"Dates",n:"TODAY / NOW",s:"=TODAY()  ·  =NOW()",ex:"=IF(TODAY()>F2,\"OVERDUE\",\"\") flags missed follow-ups so you don't have to hunt for them."},
+ {tr:"both",cat:"Visual",n:"SPARKLINE",s:"Sheets: =SPARKLINE(range)   ·   Excel: Insert → Sparklines",ex:"A 12-month income trend inside each property's row."},
+ {tr:"both",cat:"Visual",n:"IMAGE",s:"=IMAGE(url)",ex:"Property photos in your listing tracker. Works in Sheets and Excel 365."},
+ {tr:"xl",cat:"Visual",n:"GETPIVOTDATA",s:"=GETPIVOTDATA(\"Total\", pivot_anchor, \"Property\", \"Casita\")",ex:"Pull one number out of a PivotTable for a summary card. It keeps working when the pivot is rearranged."}
+];
+
+/* =============================================================
+   TRACK CONTENT
+============================================================= */
+const MODULES_GS=[
+ {id:"gs_drive",title:"Drive & Gmail Basics",level:"beg",icon:"📁",
+  blurb:"Folders, sharing, labels and filters: get organized before you build anything.",
+  ei:"Sharing is a promise. Every file you share is readable by everyone you added, and by anyone with the link if you open it up. Share with people, not with links, unless you mean it.",
+  slides:[
+   {t:"Drive: folders that make sense",b:`<ol>
+     <li>Open <span class="path">drive.google.com</span>. Click <b>New → New folder</b>. Name it for your business.</li>
+     <li>Inside it, make folders for <b>Leads</b>, <b>Website</b> and <b>Paperwork</b>.</li>
+     <li>Drag a file from your computer onto the Drive window to upload it.</li>
+     <li>Name files so search finds them: <code>Business · Purpose · YYYY</code>.</li></ol>
+     <p>Six months from now, search finds the file in five seconds or five minutes. You choose now.</p>`},
+   {t:"Share it right",b:`<ol>
+     <li>Right-click a file → <b>Share</b>. Add people by email.</li>
+     <li>Pick a role on purpose: <b>Viewer</b> (read only), <b>Commenter</b> (feedback), <b>Editor</b> (can change it).</li>
+     <li>Under <b>General access</b>, keep <b>Restricted</b> for anything with people's names, phones or emails.</li>
+     <li>Gear icon in the Share box → untick "Editors can change permissions" on files you control.</li></ol>`},
+   {t:"Gmail: labels and search",b:`<ol>
+     <li>Open a message, click the label icon and create a label called <b>Leads</b>.</li>
+     <li>Search like a pro: <code>from:name</code> · <code>subject:word</code> · <code>has:attachment</code> · <code>newer_than:7d</code>.</li>
+     <li>Click the sliders icon in the search bar, fill in a sender or words, then <b>Create filter</b> → <b>Apply the label: Leads</b>.</li>
+     <li>Tick <b>Also apply filter to matching conversations</b> to sort the old mail too.</li></ol>`},
+   {t:"Gmail: signature and templates",b:`<ol>
+     <li>Gear icon → <b>See all settings</b> → General → <b>Signature</b>: name, business, phone.</li>
+     <li>Advanced tab → turn on <b>Templates</b>. Save changes.</li>
+     <li>Write a reply you send often, then <span class="path">⋮ → Templates → Save draft as template</span>.</li>
+     <li>Marketing email to people who didn't ask needs an unsubscribe line and your mailing address (the CAN-SPAM rules).</li></ol>`}
+  ]},
+ {id:"gs_forms",title:"Forms & Calendar",level:"beg",icon:"📝",
+  blurb:"Collect information without retyping it, and never miss a follow-up.",
+  ei:"A form is a conversation with someone who isn't in the room. Ask only what you need, say why you're asking, and ask before you text anyone.",
+  slides:[
+   {t:"Build a form",b:`<ol>
+     <li>Go to <span class="path">forms.new</span>. Add a title and a one-line description.</li>
+     <li>Question types: <b>Short answer</b> for names, <b>Multiple choice</b> for one pick, <b>Checkboxes</b> for several, <b>Date</b> for dates.</li>
+     <li>Turn on <b>Required</b> for the ones you must have.</li>
+     <li>If you collect a phone number for texts, add a plain question asking for their OK to text.</li></ol>`},
+   {t:"Send answers to a Sheet",b:`<ol>
+     <li>Click <b>Responses → Link to Sheets → Create a new spreadsheet</b>.</li>
+     <li>Click <b>Send</b> → link icon → <b>Shorten URL</b> → Copy.</li>
+     <li>Submit the form once yourself. Your answer shows as a new row with a timestamp.</li>
+     <li>Dropdown questions should match your sheet's dropdowns: clean data starts at the form.</li></ol>`},
+   {t:"Calendar: follow-ups that remind you",b:`<ol>
+     <li>Open <span class="path">calendar.google.com</span>. Click a time to make an event.</li>
+     <li>Add notifications: 1 day before and 30 minutes before.</li>
+     <li>For a call, click <b>Add Google Meet video conferencing</b>.</li>
+     <li>Settings → <b>Add calendar → Create new calendar</b> called <b>Follow-ups</b>. Put reminders there so you can show or hide them.</li>
+     <li>Share a calendar as <b>See only free/busy</b> when someone needs to book you but not see details.</li></ol>`}
+  ]},
+ {id:"gs_fund",title:"Sheets Fundamentals",level:"beg",icon:"📗",
+  blurb:"Create, share, format, sort: the non-negotiables.",
+  ei:"A tracker only helps if you trust it. Type what you checked, not what you assume, and future you will thank you.",
+  slides:[
+   {t:"Create and name a spreadsheet",b:`<ol>
+     <li>Go to <span class="path">sheets.new</span> (or Drive → New → Google Sheets).</li>
+     <li>Click <b>Untitled spreadsheet</b> top-left and name it: <code>Business · Leads · 2026</code>.</li>
+     <li>There is <b>no Save button</b>. Watch the cloud icon: Sheets saves every keystroke.</li>
+     <li><span class="path">File → Version history</span> shows every edit with a name and time.</li></ol>`},
+   {t:"Freeze, format and make it readable",b:`<ol>
+     <li>Row 1 is your headers: <code>Lead_ID · Name · Source · Area · Status · Next_Date · Value</code>.</li>
+     <li>Select row 1 → <span class="path">View → Freeze → 1 row</span>.</li>
+     <li>Bold the headers (<code>Ctrl+B</code>), dark fill, white text.</li>
+     <li><span class="path">Format → Alternating colors</span> makes rows easy to scan.</li>
+     <li>Dates: <span class="path">Format → Number → Date</span>. One format per column, always.</li></ol>
+     <p>Format for the phone in your hand, not the big monitor. Find any row in three seconds.</p>`},
+   {t:"Sort and filter without wrecking data",b:`<ol>
+     <li>Click inside your data → <span class="path">Data → Create a filter</span>.</li>
+     <li>Funnel icons on the headers sort A→Z or filter by value.</li>
+     <li>Sharing the file? <span class="path">Data → Filter views → Create new filter view</span>: your view sorts, everyone else's stays put.</li>
+     <li>Golden rule: never sort part of a table. Rows tear apart and names lose their phone numbers.</li></ol>`},
+   {t:"Comments, assignments and version history",b:`<ol>
+     <li>Right-click a cell → <b>Comment</b> (<code>Ctrl+Alt+M</code>).</li>
+     <li>Type <code>+name@gmail.com</code> and tick <b>Assign</b>: a task tied to that exact cell.</li>
+     <li><span class="path">File → Version history → Name current version</span> before any big cleanup.</li></ol>`}
+  ]},
+ {id:"gs_valid",title:"Validation & Conditional Formatting",level:"beg",icon:"🛡",
+  blurb:"Stop messy data at the door; let color do the reading.",
+  ei:"Dropdowns aren't about control. They protect you at 9 PM after a long day: make the right entry the easy entry.",
+  slides:[
+   {t:"Dropdowns (status chips)",b:`<ol>
+     <li>Select the Status column → <span class="path">Data → Data validation → Add rule</span>.</li>
+     <li>Criteria: <b>Dropdown</b>. Values: <code>New · Contacted · Talking · Proposal · Won · Lost</code>, a color for each.</li>
+     <li>Set invalid data to <b>Reject the input</b>.</li></ol>
+     <p>"talking", "Talking " and "in talks" are three different statuses to a filter. One dropdown ends that.</p>`},
+   {t:"Dropdown from a range",b:`<ol>
+     <li>Keep a <b>Lists</b> tab: sources in A, areas in B.</li>
+     <li>Data validation → <b>Dropdown (from a range)</b> → <code>Lists!A2:A</code>.</li>
+     <li>New lead source? Add one row on Lists and every dropdown updates.</li></ol>`},
+   {t:"Checkboxes for steps",b:`<ol>
+     <li>Select cells → <span class="path">Insert → Checkbox</span>.</li>
+     <li>They're TRUE/FALSE, so you can count them: <code>=COUNTIF(H2:H50,TRUE)&" of "&COUNTA(A2:A50)&" done"</code>.</li></ol>`},
+   {t:"Conditional formatting with formulas",b:`<ol>
+     <li>Select the data rows → <span class="path">Format → Conditional formatting</span>.</li>
+     <li><b>Custom formula is</b> → <code>=AND($F2&lt;&gt;"",$F2&lt;TODAY())</code> → red fill. The <code>$F2</code> anchor colors the whole row.</li>
+     <li>Add <code>=$E2="Won"</code> → green fill.</li>
+     <li>Rules run top to bottom; the first match wins.</li></ol>
+     <p>Nobody reads 400 rows. Color the exceptions and the exceptions get handled.</p>`},
+   {t:"Protect ranges",b:`<ol>
+     <li><span class="path">Data → Protect sheets and ranges</span>.</li>
+     <li>Protect formula columns and the Lists tab.</li>
+     <li>"Show a warning" only asks; "Restrict who can edit" actually locks.</li></ol>`}
+  ]},
+ {id:"gs_form",title:"Formulas That Do The Work",level:"int",icon:"📐",
+  blurb:"Lookups, FILTER, QUERY, ARRAYFORMULA: Sheets' real engine.",
+  ei:"A formula that pulls the true number beats retyping it. Let the sheet do the copying; keep yourself on the judgment calls.",
+  slides:[
+   {t:"XLOOKUP",b:`<ol>
+     <li>Type a Lead ID in B1, get the follow-up date:</li>
+     <li><code>=XLOOKUP($B$1, Leads!A:A, Leads!F:F, "ID not found")</code></li>
+     <li>Copy it across, changing only the return column. The fallback keeps errors readable.</li></ol>`},
+   {t:"FILTER: live views",b:`<ol>
+     <li>A new tab per area, one formula in A1:</li>
+     <li><code>=FILTER(Leads!A:G, Leads!D:D="Gilbert", Leads!E:E&lt;&gt;"Lost")</code></li>
+     <li>It spills the whole result. Never type below a spilling formula or you get <code>#REF!</code>.</li></ol>`},
+   {t:"QUERY: plain-English questions",b:`<ol>
+     <li><code>=QUERY(Leads!A:G, "SELECT A, B, F WHERE E = 'Talking' ORDER BY F", 1)</code></li>
+     <li>Columns are letters, text goes in single quotes, the trailing 1 means "row 1 is headers."</li>
+     <li>Totals: <code>"SELECT C, SUM(G) WHERE E='Won' GROUP BY C"</code> gives won value per source.</li>
+     <li>Dates: <code>WHERE F &gt;= date '2026-12-01'</code>: the word <code>date</code> plus a quoted ISO date.</li></ol>`},
+   {t:"ARRAYFORMULA: one formula, whole column",b:`<ol>
+     <li>Instead of dragging <code>=D2*E2</code> down 500 rows:</li>
+     <li>Row 2 only: <code>=ARRAYFORMULA(IF(A2:A="","", D2:D*E2:E))</code></li>
+     <li>The IF keeps blank rows blank, and row 501 calculates itself.</li></ol>`},
+   {t:"IMPORTRANGE: wiring files together",b:`<ol>
+     <li><code>=IMPORTRANGE("other-sheet-URL", "Prices!A1:D")</code></li>
+     <li>First time: <code>#REF!</code> → hover → <b>Allow access</b>. A one-time handshake.</li>
+     <li>Import just a slice: <code>=QUERY(IMPORTRANGE(url,"Leads!A:G"), "SELECT * WHERE Col4='Mesa'")</code>. Imported columns become <code>Col1, Col2…</code></li></ol>`}
+  ]},
+ {id:"gs_pivot",title:"Pivots & Charts",level:"int",icon:"🔄",
+  blurb:"A raw booking log becomes a one-page summary in minutes.",
+  ei:"A chart is a claim. A cut-off axis makes a slow month look great, and someone decides on it. Chart what is.",
+  slides:[
+   {t:"A pivot from your bookings",b:`<ol>
+     <li>Bookings tab: <code>Booking_ID · Property · Check_in · Nights · Rate · Total · Channel</code>.</li>
+     <li>Click inside it → <span class="path">Insert → Pivot table → New sheet</span>.</li>
+     <li>Rows: <b>Property</b>. Columns: <b>Check_in</b> grouped by month. Values: <b>Nights → SUM</b>.</li>
+     <li>Nights booked per property per month, rebuilt as the log grows.</li></ol>`},
+   {t:"Percent of total and date groups",b:`<ol>
+     <li>Values → your number → <b>Show as → % of grand total</b>.</li>
+     <li>Right-click a date in the pivot → <b>Create pivot date group → Month</b>.</li></ol>`},
+   {t:"Which chart when",b:`<ol>
+     <li><b>Column</b>: compare properties this month. <b>Line</b>: one property over 12 months.</li>
+     <li><b>Stacked column</b>: income by channel. <b>Scatter</b>: nightly rate vs nights booked.</li>
+     <li>No pies past four slices; no 3-D ever.</li></ol>`},
+   {t:"Slicers",b:`<ol>
+     <li><span class="path">Data → Add a slicer</span> → Property.</li>
+     <li>One click filters every pivot and chart on the sheet.</li></ol>`}
+  ]},
+ {id:"gs_db",title:"Sheets as a Database",level:"adv",icon:"🗄",
+  blurb:"One row, one record. Keys, linked tabs and a history you never erase.",
+  ei:"Never erase history; add to it. If you overwrite a status, you lose when and why it changed. Log the change and keep the original.",
+  slides:[
+   {t:"Flat-file rules",b:`<ol>
+     <li>One row = one record. One column = one field. Row 1 = headers.</li>
+     <li>No merged cells, no blank spacer rows, no two tables on one tab, no totals inside the data.</li>
+     <li>Every record gets a unique key: <code>L-0001</code>. Keys are how tabs talk.</li></ol>`},
+   {t:"A lead tracker in three tabs",b:`<ol>
+     <li><b>Leads</b>: Lead_ID · Name · Source · Area · Status · Next_Date · Value</li>
+     <li><b>Touches</b>: Touch_ID · Lead_ID · Date · Type (call, email, meeting) · Note · By</li>
+     <li><b>History</b>: Change_ID · Lead_ID · Date · Field · Old · New · By</li>
+     <li>Touches and History both carry <b>Lead_ID</b>: the join key.</li></ol>`},
+   {t:"Roll-ups from the log",b:`<ol>
+     <li>Last contact: <code>=MAXIFS(Touches!C:C, Touches!B:B, A2)</code></li>
+     <li>How many touches: <code>=COUNTIFS(Touches!B:B, A2)</code></li>
+     <li>Days since contact: <code>=IF(H2="","",TODAY()-H2)</code>. Sort by it every Monday.</li></ol>`},
+   {t:"Look up any lead, full story",b:`<ol>
+     <li>A <b>Lookup</b> tab: Lead_ID in B1.</li>
+     <li>Header: <code>=FILTER(Leads!A:G, Leads!A:A=$B$1)</code></li>
+     <li>Every touch, newest first: <code>=SORT(FILTER(Touches!A:F, Touches!B:B=$B$1), 3, FALSE)</code></li>
+     <li>Every status change: <code>=FILTER(History!A:G, History!B:B=$B$1)</code></li></ol>`},
+   {t:"Archive without losing anything",b:`<ol>
+     <li>Never delete touches or history. That's the story of the relationship.</li>
+     <li>Getting big? Move closed years to an Archive file and IMPORTRANGE it back.</li></ol>`}
+  ]},
+ {id:"gs_script",title:"Apps Script: Make Google Do the Work",level:"adv",icon:"⚙",
+  blurb:"Your first script → menus → email → triggers → reading your Lead Kit.",
+  ei:"Automation repeats mistakes at machine speed too. Test on a copy, email yourself first, and never let a script message other people from a template you haven't read.",
+  slides:[
+   {t:"Your first script",b:`<ol>
+     <li>Make a new Sheet. Click <span class="path">Extensions → Apps Script</span>.</li>
+     <li>Delete what's there and paste:</li></ol>
+<pre class="code">function hello() {
+  Logger.log('Hello from Apps Script');
+}</pre>
+     <ol start="3"><li>Save, pick <b>hello</b> in the list at the top, click <b>Run</b>.</li>
+     <li>Your message shows in the <b>Execution log</b>.</li></ol>`},
+   {t:"Record a macro, then read it",b:`<ol>
+     <li><span class="path">Extensions → Macros → Record macro</span>.</li>
+     <li>Bold the header row, freeze it, add a filter. Stop and name it <b>FormatTracker</b>.</li>
+     <li>Open Apps Script: your macro is there as readable code. Every recording is a free lesson.</li></ol>`},
+   {t:"Read and write cells",b:`<pre class="code">function addLead() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  sh.appendRow(['L-0001', 'Sample Rentals', 'Referral', 'Gilbert', 'New']);
+}
+
+function readLeads() {
+  var rows = SpreadsheetApp.getActiveSpreadsheet()
+    .getSheets()[0].getDataRange().getValues();
+  rows.forEach(function (r) { Logger.log(r[1] + ' is ' + r[4]); });
+}</pre>
+     <ol><li>The first run asks for permission. Click <b>Review permissions</b>, pick your account, then <b>Advanced → Go to (your project) → Allow</b>. This shows for any script you write yourself.</li></ol>`},
+   {t:"Your own menu",b:`<pre class="code">function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('My Tools')
+    .addItem('Add sample lead', 'addLead')
+    .addItem('Email me a summary', 'emailMe')
+    .addToUi();
+}</pre>
+     <ol><li>Save and reload the Sheet. The <b>My Tools</b> menu appears.</li></ol>`},
+   {t:"onEdit: log every status change",b:`<pre class="code">function onEdit(e) {
+  var sh = e.range.getSheet();
+  if (sh.getName() !== 'Leads' || e.range.getColumn() !== 5) return;
+  var id = sh.getRange(e.range.getRow(), 1).getValue();
+  e.source.getSheetByName('History').appendRow(
+    ['CHG-' + Date.now(), id, new Date(), 'Status',
+     e.oldValue || '', e.value || '', 'me']);
+}</pre>
+     <p>Who changed what and when, written down the moment it happens, with no extra typing.</p>`},
+   {t:"Email yourself a summary",b:`<pre class="code">function emailMe() {
+  var me = Session.getActiveUser().getEmail();
+  var ss = SpreadsheetApp.getActive();
+  var n  = ss.getSheetByName('Leads').getLastRow() - 1;
+  MailApp.sendEmail(me, 'Lead count: ' + n,
+    'You have ' + n + ' leads.\\n' + ss.getUrl());
+}</pre>
+     <p>Email yourself while you learn. Emailing other people from a script still follows the email rules (an unsubscribe line and your address on marketing mail).</p>`},
+   {t:"Triggers: run on a schedule",b:`<pre class="code">function makeDailyTrigger() {
+  ScriptApp.newTrigger('emailMe').timeBased()
+    .everyDays(1).atHour(7).create();
+}</pre>
+     <ol><li>Run it once. The clock icon (<b>Triggers</b>) now lists a daily 7 AM job.</li>
+     <li>Delete it from that page when you're done practicing.</li>
+     <li>Form triggers work the same way: a function can run every time someone submits your form.</li></ol>`},
+   {t:"Read a web page, politely",b:`<pre class="code">function pageSize() {
+  var res = UrlFetchApp.fetch('https://www.azleg.gov/ars/9/00500-39.htm',
+    { muteHttpExceptions: true });
+  Logger.log(res.getResponseCode() + ', ' +
+    res.getContentText().length + ' characters');
+}</pre>
+     <ol><li>Only read sites whose terms allow it, about once a day. Zillow, Craigslist, Airbnb and Facebook don't allow automated reading, so check those by hand.</li>
+     <li>Same size two days running usually means the page didn't change. That's how the Lead Kit's page watch works.</li></ol>`},
+   {t:"Read your Lead Kit script",b:`<ol>
+     <li>Open your Lead Kit tracker → <span class="path">Extensions → Apps Script</span>.</li>
+     <li><b>setup</b> builds the folder, form, tabs and triggers. <b>checkSources</b> reads each source and adds rows. <b>sendDigest</b> emails you from a trigger.</li>
+     <li>Change <code>DIGEST_HOUR</code> at the top from 7 to 6. Save, then run <b>setup</b> again so the trigger moves.</li>
+     <li>Made a mess? The clock-with-arrow icon (<b>Project history</b>) shows older versions.</li></ol>`}
+  ]},
+ {id:"gs_connect",title:"Connecting Systems",level:"adv",icon:"🔗",
+  blurb:"Forms → Sheets → Docs → AppSheet: the full pipeline.",
+  ei:"Every connection carries someone's information with it. Before you wire a new pipe, ask who can see the far end.",
+  slides:[
+   {t:"Forms → Sheets intake",b:`<ol>
+     <li>A Google Form: "New lead": name, source, area, best way to reach them, OK to text.</li>
+     <li>Link it to your tracker. Each answer arrives as a timestamped row.</li>
+     <li>An onFormSubmit trigger can copy the row into Leads with a new Lead_ID.</li></ol>`},
+   {t:"Hub and spoke",b:`<ol>
+     <li>One <b>Master</b> file is the source of truth; other files pull slices with QUERY(IMPORTRANGE()).</li>
+     <li>Data flows one way. Spokes read; you type in Master or through Forms.</li>
+     <li>Write down which files connect on a README tab in Master.</li></ol>`},
+   {t:"Sheets → Docs (mail merge idea)",b:`<ol>
+     <li>Apps Script copies a Doc template and replaces <code>{{Name}}</code>, <code>{{Property}}</code>, <code>{{Price}}</code>: a proposal in one click.</li>
+     <li>Templates in one Drive folder, finished PDFs in another.</li></ol>`},
+   {t:"AppSheet: a phone app with no code",b:`<ol>
+     <li><span class="path">Extensions → AppSheet → Create an app</span> reads your tabs as tables. Clean flat files pay off here.</li>
+     <li>Look up a lead, log a touch, snap a photo, all writing back to the same sheet.</li></ol>`}
+  ]}
+];
+
+const MODULES_XL=[
+ {id:"xl_fund",title:"Excel Fundamentals",level:"beg",icon:"📊",
+  blurb:"Cloud-saved, Table-first: modern Excel basics. Excel for the web is free with a Microsoft account.",
+  ei:"A workbook on one laptop is one spilled coffee from gone. Cloud-saved means versioned and recoverable.",
+  slides:[
+   {t:"Workbooks, sheets and cells",b:`<ol>
+     <li>A <b>workbook</b> is the file. <b>Sheets</b> are the tabs at the bottom. <b>Cells</b> are named by column and row, like <code>B3</code>.</li>
+     <li>Enter moves down, Tab moves right.</li>
+     <li>Double-click the line between column letters to fit a column to its text.</li>
+     <li>Right-click a tab to rename, color or copy it.</li></ol>`},
+   {t:"Save to the cloud and turn AutoSave on",b:`<ol>
+     <li>Save the new workbook to <b>OneDrive</b> right away, named <code>Business · Purpose · YYYY</code>.</li>
+     <li>Flip <b>AutoSave</b> (top-left) on. If it won't turn on, the file isn't in the cloud yet.</li>
+     <li><span class="path">File → Info → Version History</span>: every save point, restorable.</li>
+     <li>Google Drive opens .xlsx files in Sheets, so you can work either way.</li></ol>`},
+   {t:"Ctrl+T: make it a Table",b:`<ol>
+     <li>Click inside your data → <code>Ctrl+T</code> (Cmd+T on Mac) → tick <b>My table has headers</b>.</li>
+     <li>Tables grow with new rows, keep their formatting and carry their own filter buttons.</li>
+     <li>Name it on the <b>Table Design</b> tab: <code>Leads</code>, <code>Bookings</code>.</li>
+     <li>Type <code>=[@Nights]*[@Rate]</code> in one cell and the whole column fills, now and later.</li></ol>`},
+   {t:"Freeze, format, move fast",b:`<ol>
+     <li><span class="path">View → Freeze Panes → Freeze Top Row</span>.</li>
+     <li><code>Ctrl+Arrow</code> jumps to the edge of data; <code>Ctrl+Shift+L</code> toggles filters; <code>F4</code> locks a reference; <code>Ctrl+E</code> Flash Fills a pattern you show it once.</li>
+     <li>Dates: <code>Ctrl+1</code> → Number → Date. One format per column.</li></ol>`},
+   {t:"Sort and filter safely",b:`<ol>
+     <li>Inside a Table, the header arrows sort whole rows. Records can't tear apart.</li>
+     <li>Outside a Table, if Excel asks to "Expand the selection", always expand.</li></ol>`}
+  ]},
+ {id:"xl_valid",title:"Validation & Conditional Formatting",level:"beg",icon:"🛡",
+  blurb:"Lists, checkboxes and formula-driven color: clean data by design.",
+  ei:"Dropdowns protect tired you at 9 PM. Make the right entry the easy entry.",
+  slides:[
+   {t:"Validation lists",b:`<ol>
+     <li>Select the Status column → <span class="path">Data → Data Validation → Allow: List</span>.</li>
+     <li>Source: <code>New,Contacted,Talking,Proposal,Won,Lost</code>, or point at a Lists sheet.</li>
+     <li>Error Alert tab → Style: <b>Stop</b>. Typos never get in.</li></ol>`},
+   {t:"List from a Table",b:`<ol>
+     <li>A <b>Lists</b> sheet with a Table named <code>Sources</code>.</li>
+     <li>Validation Source: <code>=INDIRECT("Sources[Name]")</code>. The dropdown grows with the Table.</li></ol>`},
+   {t:"Checkboxes and progress",b:`<ol>
+     <li>Microsoft 365: select cells → <span class="path">Insert → Checkbox</span>.</li>
+     <li><code>=COUNTIF(H2:H50,TRUE)&" of "&COUNTA(A2:A50)&" done"</code></li></ol>`},
+   {t:"Conditional formatting with formulas",b:`<ol>
+     <li>Select the rows → <span class="path">Home → Conditional Formatting → New Rule → Use a formula</span>.</li>
+     <li><code>=AND($F2&lt;&gt;"",$F2&lt;TODAY())</code> → red fill; <code>=$E2="Won"</code> → green fill.</li>
+     <li>Manage Rules sets the order; the first match wins.</li></ol>`},
+   {t:"Protect the formulas",b:`<ol>
+     <li>Select the entry columns → <code>Ctrl+1</code> → Protection → untick <b>Locked</b>.</li>
+     <li><span class="path">Review → Protect Sheet</span>. Now only the entry cells take typing.</li></ol>`}
+  ]},
+ {id:"xl_form",title:"Formulas & Dynamic Arrays",level:"int",icon:"📐",
+  blurb:"References, IF, XLOOKUP, FILTER, spill: modern Excel's engine.",
+  ei:"A formula that pulls the true number beats retyping it. Let the sheet copy; you decide.",
+  slides:[
+   {t:"Formulas and cell references",b:`<ol>
+     <li>Every formula starts with <code>=</code>. Try <code>=2+3</code>.</li>
+     <li><code>=SUM(F2:F10)</code> adds a range. <code>=AVERAGE(F2:F10)</code> averages it.</li>
+     <li>Point at cells instead of typing numbers: <code>=D2*E2</code>.</li>
+     <li>Drag the square at a cell's corner to copy down. Lock a reference with <code>$</code>: <code>=D2*$J$1</code>.</li></ol>`},
+   {t:"IF, COUNTIF and SUMIF",b:`<ol>
+     <li><code>=IF(G2&gt;5000,"Big","Small")</code> gives one answer or the other.</li>
+     <li><code>=COUNTIF(E:E,"Won")</code> counts matches; <code>=SUMIF(E:E,"Won",G:G)</code> adds their value.</li>
+     <li><code>=SUMIFS(Bookings[Total], Bookings[Property],"Casita", Bookings[Channel],"Airbnb")</code> for two conditions.</li></ol>`},
+   {t:"XLOOKUP",b:`<ol>
+     <li><code>=XLOOKUP($B$1, Leads[Lead_ID], Leads[Next_Date], "ID not found")</code></li>
+     <li>Table column names instead of A:A, so moving columns doesn't break it.</li>
+     <li>XLOOKUP works in Microsoft 365, Excel 2021, Excel for the web and Google Sheets. Older Excel uses VLOOKUP.</li></ol>`},
+   {t:"FILTER and the spill",b:`<ol>
+     <li><code>=FILTER(Leads, (Leads[Area]="Mesa")*(Leads[Status]&lt;&gt;"Lost"), "None")</code></li>
+     <li>Multiplying conditions is Excel's AND inside FILTER.</li>
+     <li>Results spill. Anything in the way → <code>#SPILL!</code>.</li>
+     <li>Refer to the whole result with <code>#</code>: <code>=COUNTA(F2#)</code>.</li></ol>`},
+   {t:"LET and LAMBDA",b:`<ol>
+     <li><code>=LET(net, [@Total]-[@Fees], IF(net&lt;0,"CHECK",net))</code>: readable and faster.</li>
+     <li>LAMBDA in Name Manager: define it once, use it everywhere. Custom functions with no VBA.</li>
+     <li>Top five without a pivot: <code>=TAKE(SORT(Bookings, 6, -1), 5)</code>.</li></ol>`}
+  ]},
+ {id:"xl_pivot",title:"PivotTables & Charts",level:"int",icon:"🔄",
+  blurb:"A booking log becomes a summary, with slicers and timelines.",
+  ei:"A chart is a claim. Chart what is, not what you hoped.",
+  slides:[
+   {t:"A PivotTable from your bookings",b:`<ol>
+     <li>Click inside the Bookings Table → <span class="path">Insert → PivotTable → New Worksheet</span>.</li>
+     <li>Rows: <b>Property</b>. Columns: <b>Check_in</b> (Excel groups it by month). Values: <b>Total → Sum</b>.</li>
+     <li>The source is a Table, so <b>Refresh</b> picks up every new row.</li></ol>`},
+   {t:"Percent of total, grouping, GETPIVOTDATA",b:`<ol>
+     <li>Value Field Settings → <b>Show Values As → % of Grand Total</b>.</li>
+     <li>Right-click dates → <b>Group</b> → Months, Quarters, Years.</li>
+     <li>One number for a summary card: <code>=GETPIVOTDATA("Total", $A$3, "Property", "Casita")</code>.</li></ol>`},
+   {t:"Slicers and Timelines",b:`<ol>
+     <li>Click the pivot → <span class="path">PivotTable Analyze → Insert Slicer</span> → Property.</li>
+     <li><b>Insert Timeline</b> → Check_in: a date band you can drag.</li></ol>`},
+   {t:"Charts",b:`<ol>
+     <li><b>Column</b>: properties this month. <b>Line</b>: one property over a year. <b>Stacked</b>: income by channel.</li>
+     <li>No pies past four slices; no 3-D.</li>
+     <li>PivotCharts follow their pivot, so slicers drive both.</li></ol>`}
+  ]},
+ {id:"xl_db",title:"Tables, Power Query & the Data Model",level:"adv",icon:"🗄",
+  blurb:"The same three-tab lead tracker, plus Excel's data-cleaning machine.",
+  ei:"Never erase history; add to it. Log the change and keep the original.",
+  slides:[
+   {t:"The tracker, Excel edition",b:`<ol>
+     <li>Three Tables: <code>Leads</code>, <code>Touches</code>, <code>History</code>, joined on <b>Lead_ID</b>.</li>
+     <li>Last contact: <code>=MAXIFS(Touches[Date], Touches[Lead_ID], [@Lead_ID])</code>.</li>
+     <li>Totals live on a separate Report sheet, never inside the data.</li></ol>`},
+   {t:"Power Query: clean once, refresh forever",b:`<ol>
+     <li>Click inside a Table → <span class="path">Data → From Table/Range</span>.</li>
+     <li>Every action (remove columns, filter, change type, trim) is saved as an <b>Applied Step</b>.</li>
+     <li><b>Close & Load</b>. Tomorrow's messy export? <b>Refresh</b> and the steps run again.</li></ol>`},
+   {t:"Merge and Append",b:`<ol>
+     <li><b>Merge Queries</b> is a join: Touches ↔ Leads on Lead_ID puts the lead's name on every touch.</li>
+     <li><b>Append Queries</b> stacks: twelve monthly booking exports become one list.</li>
+     <li><span class="path">Data → Get Data → From Folder</span> combines every CSV in one folder.</li></ol>`},
+   {t:"The Data Model",b:`<ol>
+     <li>Load all three Tables to the <b>Data Model</b> → <span class="path">Data → Relationships</span> → connect on Lead_ID.</li>
+     <li>One PivotTable can then report across all three without a single lookup formula.</li></ol>`}
+  ]},
+ {id:"xl_script",title:"VBA, Office Scripts & Automation",level:"adv",icon:"⚙",
+  blurb:"Record, read, then automate.",
+  ei:"Automation repeats mistakes at machine speed. Test on a copy and email yourself first.",
+  slides:[
+   {t:"Record, then read",b:`<ol>
+     <li><span class="path">View → Macros → Record Macro</span> → format a header, freeze panes, add filters → Stop.</li>
+     <li><code>Alt+F11</code> opens the VBA editor. Your macro is there as code.</li>
+     <li>Workbooks with VBA must be saved as <b>.xlsm</b>; saving as .xlsx quietly deletes the code.</li>
+     <li>VBA runs in desktop Excel only, not Excel for the web.</li></ol>`},
+   {t:"Worksheet_Change: log status flips",b:`<pre class="code">Private Sub Worksheet_Change(ByVal Target As Range)
+  If Target.Column &lt;&gt; 5 Then Exit Sub   ' Status is column E
+  Dim lg As Worksheet: Set lg = ThisWorkbook.Sheets("History")
+  Dim r As Long: r = lg.Cells(lg.Rows.Count, 1).End(xlUp).Row + 1
+  lg.Cells(r, 1).Value = "CHG-" &amp; Format(Now, "yyyymmddhhmmss")
+  lg.Cells(r, 2).Value = Cells(Target.Row, 1).Value   ' Lead_ID
+  lg.Cells(r, 3).Value = Now
+  lg.Cells(r, 6).Value = Target.Value
+End Sub</pre>
+     <p>Right-click the Leads tab → View Code, paste it there.</p>`},
+   {t:"Office Scripts + Power Automate",b:`<ol>
+     <li>VBA can't run while the file is closed. <b>Office Scripts</b> (Automate tab, Microsoft 365) can, when <b>Power Automate</b> runs them.</li>
+     <li>Flow: <b>Recurrence</b> (daily 7 AM) → <b>Run script</b> → <b>Send an email</b> to yourself with the counts.</li>
+     <li>Same idea as an Apps Script trigger on the Google side.</li></ol>`},
+   {t:"Gantt view for a project",b:`<ol>
+     <li>Due dates: <code>=WORKDAY([@Start],[@Days])</code>.</li>
+     <li>Week columns plus the conditional format <code>=AND(K$1&gt;=$D2, K$1&lt;=$E2)</code> fill bars from start to due.</li></ol>`}
+  ]},
+ {id:"xl_connect",title:"Connecting Systems",level:"adv",icon:"🔗",
+  blurb:"Forms → Excel → Power Query connections → Power BI.",
+  ei:"Every connection carries someone's information. Ask who can see the far end.",
+  slides:[
+   {t:"Microsoft Forms → Excel",b:`<ol>
+     <li>In Excel for the web: <span class="path">Insert → Forms</span>. Answers land in a live Table.</li>
+     <li>Choice questions should match your validation lists.</li></ol>`},
+   {t:"Hub and spoke",b:`<ol>
+     <li>One Master workbook; others connect with <span class="path">Data → Get Data → From Workbook</span>.</li>
+     <li>Data flows one way. Document the connections on a README sheet.</li></ol>`},
+   {t:"The Power BI step up",b:`<ol>
+     <li>When Excel dashboards get crowded, Power BI reads the same Tables.</li>
+     <li>A clean schema (Leads, Touches, History on Lead_ID) imports as is.</li></ol>`}
+  ]}
+];
+
+/* ---------- Decks ---------- */
+const DECK_SHARED={
+ "Excel ↔ Sheets Bridge":[
+  ["Where is the Save button in Google Sheets? What makes AutoSave work in Excel?","Sheets has none; it always saves. Excel's AutoSave needs the file on OneDrive."],
+  ["What covers most of Power Query's job in Sheets?","QUERY() and IMPORTRANGE(). Apps Script covers the rest."],
+  ["What replaces VBA in Google Sheets?","Apps Script: Extensions → Apps Script. The macro recorder writes it for you."],
+  ["A formula fills a column in Excel but only one cell in Sheets. Fix?","Wrap it in ARRAYFORMULA()."],
+  ["Link two files live: each platform's tool.","Sheets: =IMPORTRANGE(url, range) with a one-time Allow access. Excel: a Power Query connection."],
+  ["Make Excel shortcuts work in Sheets.","Ctrl+/ → turn on compatible spreadsheet shortcuts."],
+  ["Schedule a 7 AM summary: each platform's way.","Sheets: an Apps Script time-driven trigger. Excel: an Office Script run by a Power Automate flow."],
+  ["Both platforms' best data habit?","Tables: Ctrl+T in Excel, Format → Convert to table in Sheets."]
+ ],
+ "Good Habits":[
+  ["Why are dropdowns kind, not controlling?","They make the right entry the easy entry, so a typo never breaks your counts."],
+  ["Why never overwrite a status without logging it?","You lose when and why it changed. Add a History row instead."],
+  ["Who reads your tracker, and on what?","You, on a phone, in a hurry. Format for a three-second find."],
+  ["Sharing rule for files with people's details.","Restricted, specific people, the smallest role they need."],
+  ["A cut-off chart axis makes a slow month look strong. Problem?","A chart is a claim. Chart what is."],
+  ["What should a script never do while you're learning?","Email other people. Send to yourself until the template is right."],
+  ["Texting a lead: what comes first?","Their OK. Ask on the form or in person before any text or call."],
+  ["You find your own mistake in last month's numbers.","Fix it, note the fix, tell anyone who used the number."]
+ ]
+};
+const DECKS_GS={
+ "Workspace Basics":[
+  ["Share a file so someone can read but not change it.","Share → add their email → Viewer."],
+  ["Gmail search: mail from Sam with an attachment this week.","from:sam has:attachment newer_than:7d"],
+  ["Auto-label new mail with 'Airbnb' in the subject.","Search, sliders icon, subject:Airbnb → Create filter → Apply the label."],
+  ["Send Google Form answers to a sheet.","Responses → Link to Sheets."],
+  ["Let someone see when you're busy but not what.","Share your calendar as See only free/busy."]
+ ],
+ "Sheets Formulas & QUERY":[
+  ["Pull a lead's next date by the ID in B2.","=XLOOKUP(B2, Leads!A:A, Leads!F:F, \"Not found\")"],
+  ["All Talking leads in Gilbert, live.","=FILTER(Leads!A:G, Leads!E:E=\"Talking\", Leads!D:D=\"Gilbert\")"],
+  ["QUERY: Talking leads, columns A, B, F, soonest first.","=QUERY(Leads!A:G, \"SELECT A, B, F WHERE E='Talking' ORDER BY F\", 1)"],
+  ["Filter by date inside QUERY.","WHERE F >= date '2026-12-01'"],
+  ["Fill a Total column with ONE formula.","=ARRAYFORMULA(IF(A2:A=\"\",\"\",D2:D*E2:E))"],
+  ["Won value from referrals only.","=SUMIFS(Leads!G:G, Leads!C:C, \"Referral\", Leads!E:E, \"Won\")"],
+  ["Imported columns in QUERY(IMPORTRANGE()) are called…","Col1, Col2, Col3…"],
+  ["What breaks a spilling FILTER?","Anything typed in its landing zone → #REF!."]
+ ],
+ "Apps Script":[
+  ["Open the script editor from a Sheet.","Extensions → Apps Script."],
+  ["Write to the log.","Logger.log('text') and check the Execution log."],
+  ["Add a menu when the sheet opens.","function onOpen() with SpreadsheetApp.getUi().createMenu(...).addItem(...).addToUi()"],
+  ["Which function runs on every edit?","onEdit(e). e.range, e.value and e.oldValue tell you what changed."],
+  ["Email yourself from a script.","MailApp.sendEmail(Session.getActiveUser().getEmail(), subject, body)"],
+  ["Run something every morning at 7.","ScriptApp.newTrigger('fn').timeBased().everyDays(1).atHour(7).create()"],
+  ["First rule before running new code on your real tracker.","Test on a copy: File → Make a copy."],
+  ["Why the 'Google hasn't verified this app' screen?","It shows for any script you write yourself. Advanced → Go to (project) → Allow."]
+ ]
+};
+const DECKS_XL={
+ "Excel Power Moves":[
+  ["Turn a range into a Table.","Ctrl+T, then name it on the Table Design tab."],
+  ["Why won't AutoSave turn on?","The file isn't on OneDrive. Save it there."],
+  ["Fill a Table column for every row, now and later.","Type =[@Nights]*[@Rate] once: a calculated column."],
+  ["Lock a reference while editing.","F4 cycles $A$1 → A$1 → $A1 → A1."],
+  ["Toggle filters.","Ctrl+Shift+L."],
+  ["Split 'GIL-2026-031' without formulas.","Flash Fill: type the first result, Ctrl+E."],
+  ["Paste only values.","Paste Special → Values (Ctrl+Shift+V in newer versions)."],
+  ["Sorting one column, Excel warns you. Choose…","Expand the selection. Always."]
+ ],
+ "Power Query & Data Model":[
+  ["Open Power Query from a Table.","Data → From Table/Range."],
+  ["What are Applied Steps?","The saved recipe. Every step runs again on Refresh."],
+  ["Combine a folder of monthly CSVs.","Data → Get Data → From Folder."],
+  ["Merge vs Append.","Merge joins (Touches ↔ Leads on Lead_ID). Append stacks rows."],
+  ["Report across three Tables with no lookups.","Load to the Data Model, relate on Lead_ID, pivot across them."]
+ ],
+ "VBA & Office Scripts":[
+  ["Open the VBA editor.","Alt+F11."],
+  ["The event when a cell changes.","Worksheet_Change(ByVal Target As Range), in that sheet's code."],
+  ["Save a VBA workbook as .xlsx and…","The code is deleted. Use .xlsm."],
+  ["Why can't VBA send a 7 AM email on its own?","It only runs with the file open. Use Office Scripts + Power Automate."],
+  ["Where do Office Scripts live?","The Automate tab in Microsoft 365."]
+ ]
+};
+
+/* ---------- Exams ---------- */
+const EXAMS_GS={
+ beginner:{title:"Google Beginner — Workspace & Sheets Basics",qs:[
+  {q:"A partner should read your tracker but not change it. Which role?",o:["Editor","Commenter","Viewer","Owner"],a:2,w:"Viewer is read only. Commenter adds feedback. Editor only for people entering data."},
+  {q:"Where is the Save button in Google Sheets?",o:["File → Save","Ctrl+S every time","There isn't one; Sheets saves as you type","Click the cloud icon"],a:2,w:"Saving is constant; File → Version history keeps every change."},
+  {q:"Headers vanish when you scroll 900 rows. Fix?",o:["Split into small tabs","View → Freeze → 1 row","Bold the headers","Zoom out"],a:1,w:"Freezing pins row 1 while data scrolls under it."},
+  {q:"Your Status column has 'Talking', 'talking ' and 'in talks'. Prevent it with…",o:["A note to yourself","A data validation dropdown","Conditional formatting","A weekly cleanup"],a:1,w:"Validation stops the bad entry at the door."},
+  {q:"Sort YOUR view of a shared sheet without moving anyone else's:",o:["Data → Sort range","A filter view","Copy to a new tab","Ask everyone to log off"],a:1,w:"Filter views are personal."},
+  {q:"Before a big cleanup, the smart first move is…",o:["Email a warning","File → Version history → Name current version","Print it","Lock the sheet"],a:1,w:"A named version is an instant restore point."},
+  {q:"General access for a file with people's phone numbers:",o:["Anyone with the link: Viewer","Anyone with the link: Editor","Restricted, people added one by one","Public on the web"],a:2,w:"Restricted, smallest role needed."},
+  {q:"Gmail search for mail from Sam with an attachment in the last week:",o:["sam attachment week","from:sam has:attachment newer_than:7d","to:sam file:yes","label:sam"],a:1,w:"Search operators combine with spaces."},
+  {q:"Google Form answers go into a Sheet when you…",o:["Copy and paste them","Responses → Link to Sheets","Email them to yourself","Download a CSV each day"],a:1,w:"Linked responses arrive as timestamped rows."},
+  {q:"Selecting only column C and sorting it does what?",o:["Nothing","Sorts everything together","Tears rows apart","Makes a filter view"],a:2,w:"Partial sorts scramble records. Sort with filters, which move whole rows."}
+ ]},
+ intermediate:{title:"Google Intermediate — Formulas & Analysis",qs:[
+  {q:"Pull a lead's area (IDs in A, area in D) by the ID in B1, with a clean failure message:",o:['=VLOOKUP(B1,Leads!A:D,4)','=XLOOKUP(B1,Leads!A:A,Leads!D:D,"ID not found")','=MATCH(B1,Leads!A:A,0)','=FILTER(Leads!D:D,TRUE)'],a:1,w:"XLOOKUP with the if-missing argument. VLOOKUP without FALSE guesses."},
+  {q:"A FILTER shows #REF!. Most likely cause:",o:["The condition is false","Something is typed where it spills","FILTER needs Excel","The range is too big"],a:1,w:"Spilling formulas need empty room."},
+  {q:"Which QUERY gives won value per source?",o:['"SELECT C, G WHERE E=\'Won\'"','"SELECT C, SUM(G) WHERE E=\'Won\' GROUP BY C"','"SELECT SUM(G) ORDER BY C"','"SELECT C, COUNT(G)"'],a:1,w:"SUM plus GROUP BY is the roll-up pattern."},
+  {q:"The right date filter inside QUERY:",o:["WHERE F >= '12/1/2026'","WHERE F >= date '2026-12-01'","WHERE F >= DATE(2026,12,1)","WHERE F >= 46357"],a:1,w:"The word date plus a quoted ISO date."},
+  {q:"One formula filling Total for every row, present and future:",o:['=D2*E2 dragged down','=ARRAYFORMULA(IF(A2:A="","",D2:D*E2:E))','=SUMPRODUCT(D:D,E:E)','=D:D*E:E'],a:1,w:"ARRAYFORMULA with a blank guard."},
+  {q:"After QUERY(IMPORTRANGE(...)) you name columns as…",o:["Letters","Header names","Col1, Col2, Col3…","Cell addresses"],a:2,w:"Imported ranges lose their letters."},
+  {q:"IMPORTRANGE shows #REF! the first time. It means…",o:["Wrong URL, always","Hover → Allow access","Too many cells","QUERY is missing"],a:1,w:"The first link between two files needs your OK."},
+  {q:"Won deals per lead source:",o:['=COUNTIF(Leads!E:E,"Won")','=COUNTIFS(Leads!E:E,"Won",Leads!C:C,A2)','=SUMIF(Leads!E:E,"Won")','=COUNTA(Leads!E:E)'],a:1,w:"Two conditions means COUNTIFS."},
+  {q:"Business days from first contact to signed deal:",o:["=E2-C2","=DAYS(E2,C2)","=NETWORKDAYS(C2,E2)","=WEEKDAY(E2)"],a:2,w:"NETWORKDAYS skips weekends."},
+  {q:"Filter every chart on a dashboard to one property with one click:",o:["A QUERY per property","A slicer on Property","Separate files","Edit each chart"],a:1,w:"Slicers filter all connected pivots and charts."}
+ ]},
+ advanced:{title:"Google Advanced — Database & Apps Script",qs:[
+  {q:"A lead moves from Talking to Won. The database-correct move:",o:["Change the status and nothing else","Delete the old row","Change the status and add a History row with old, new, date","Strike through the row"],a:2,w:"Keep the history. An onEdit script can write the row for you."},
+  {q:"Last time you contacted lead L-0007:",o:['=MAX(Touches!C:C)','=MAXIFS(Touches!C:C,Touches!B:B,"L-0007")','=COUNTIF(Touches!B:B,"L-0007")','=LOOKUP(Touches!C:C)'],a:1,w:"MAXIFS finds the latest date matching that Lead_ID."},
+  {q:"Why keys like L-0001 instead of names?",o:["Looks professional","Names repeat and change; keys are unique","Sheets requires it","Shorter"],a:1,w:"Joins live or die on unique keys."},
+  {q:"Which simple trigger runs on every edit?",o:["onOpen(e)","onEdit(e)","onSelectionChange(e)","doGet(e)"],a:1,w:"onEdit runs on each edit; e.range and e.value say what changed."},
+  {q:"Email yourself from a script:",o:["Gmail.send()","MailApp.sendEmail(Session.getActiveUser().getEmail(), subject, body)","window.mail()","SpreadsheetApp.email()"],a:1,w:"MailApp sends; Session gives your own address."},
+  {q:"A daily 7 AM summary is set up with…",o:["A hidden onEdit loop","ScriptApp.newTrigger(...).timeBased().everyDays(1).atHour(7)","setInterval","A calendar reminder"],a:1,w:"Installable time-driven triggers run with the sheet closed."},
+  {q:"The first time a script runs, Google says it isn't verified. Why?",o:["It's a virus","It shows for any script you write yourself","Your account is locked","Apps Script is paid"],a:1,w:"Advanced → Go to (project) → Allow, but only for scripts you wrote or fully read."},
+  {q:"Reading Zillow or Craigslist with UrlFetchApp every hour is…",o:["Fine","Against their terms; check those by hand","Required for leads","Only OK at night"],a:1,w:"Respect each site's terms; read allowed sites about once a day."},
+  {q:"Before running a new script on your real tracker:",o:["Just run it","Test on File → Make a copy","Run it at night","Turn off version history"],a:1,w:"Copies are free; rebuilding data isn't."},
+  {q:"The one-way rule for connected files:",o:["Every file imports every other","Spokes read Master; you type in Master or a Form","Spokes write back nightly","Use CSV exports"],a:1,w:"Two-way loops go stale. One direction, written on a README tab."}
+ ]}
+};
+const EXAMS_XL={
+ beginner:{title:"Excel Beginner — Modern Fundamentals",qs:[
+  {q:"AutoSave won't turn on. Why?",o:["Excel needs a restart","The workbook isn't saved to OneDrive","AutoSave costs extra","The file is too big"],a:1,w:"AutoSave and Version History need a cloud-saved file."},
+  {q:"Ctrl+T does what?",o:["New tab","Turns the range into a Table","Transposes","Inserts today's date"],a:1,w:"Tables grow, filter and fill formulas on their own."},
+  {q:"Cell B3 means…",o:["Row B, column 3","Column B, row 3","Sheet B, page 3","Nothing"],a:1,w:"Column letter, then row number."},
+  {q:"Keep headers visible on a long list:",o:["View → Freeze Panes → Freeze Top Row","Bold them","Split the window","Print titles"],a:0,w:"Freeze Top Row pins the headers."},
+  {q:"Stop status typos:",o:["A note","Data → Data Validation → List, Stop alert","Conditional formatting","Spell check"],a:1,w:"Validation refuses bad entries."},
+  {q:"Sorting one column, Excel warns you. Choose:",o:["Continue with current selection","Expand the selection","Cancel","Undo"],a:1,w:"Expand, so whole rows move together."},
+  {q:"=[@Nights]*[@Rate] typed in one Table cell…",o:["Errors","Fills that cell only","Fills the whole column, now and later","Needs Ctrl+Shift+Enter"],a:2,w:"Calculated columns fill themselves."},
+  {q:"Open an .xlsx in Google Drive:",o:["Impossible","Double-click it; it opens in Sheets","Convert to PDF first","Email it"],a:1,w:"Sheets opens and saves Excel files."},
+  {q:"Free way to use Excel:",o:["There isn't one","Excel for the web with a Microsoft account","A 30-day trial only","LibreOffice is Excel"],a:1,w:"Excel for the web is free with a Microsoft account."},
+  {q:"Sharing a workbook with people's details:",o:["Anyone with the link can edit","Anyone with the link can view","Specific people, smallest role","Public"],a:2,w:"Specific people, smallest role."}
+ ]},
+ intermediate:{title:"Excel Intermediate — Formulas & Analysis",qs:[
+  {q:"Copy =D2*$J$1 down one row. It becomes…",o:["=D3*$J$2","=D3*$J$1","=D2*$J$1","=E2*$K$1"],a:1,w:"The $ locks J1; D2 shifts to D3."},
+  {q:"Pull a lead's next date by the ID in B1 with a clean failure message:",o:['=VLOOKUP(B1,Leads,6)','=XLOOKUP(B1,Leads[Lead_ID],Leads[Next_Date],"ID not found")','=MATCH(B1,Leads[Lead_ID],0)','=INDEX(Leads,B1,6)'],a:1,w:"XLOOKUP with if-missing and Table column names."},
+  {q:"#SPILL! means…",o:["Wrong function","Something is in the way of the results","Out of memory","Table too big"],a:1,w:"Clear the landing zone."},
+  {q:"Refer to a whole spilled result:",o:["Select it","F2#","INDIRECT(\"F2:F999\")","Paste values"],a:1,w:"The # operator follows the spill."},
+  {q:"Airbnb income for the Casita only:",o:['=SUMIF(Bookings[Property],"Casita")','=SUMIFS(Bookings[Total],Bookings[Property],"Casita",Bookings[Channel],"Airbnb")','=DSUM(Bookings,"Total")','=COUNTIFS(...)'],a:1,w:"Two conditions means SUMIFS."},
+  {q:"AND logic inside Excel's FILTER:",o:["AND(c1,c2)","c1, c2","(c1)*(c2)","Nested FILTERs"],a:2,w:"Conditions multiply. Sheets takes them as separate arguments."},
+  {q:"Top five bookings without a pivot:",o:['=LARGE(Bookings,5)','=TAKE(SORT(Bookings,6,-1),5)','=MAX(Bookings)','=RANK(...)'],a:1,w:"Sort descending, take five."},
+  {q:"Business days from first contact to signed deal:",o:["=E2-C2","=DAYS(E2,C2)","=NETWORKDAYS(C2,E2)","=WEEKDAY(E2)"],a:2,w:"NETWORKDAYS skips weekends."},
+  {q:"A draggable date filter on a pivot:",o:["A scroll bar","Insert Timeline","AutoFilter","A named range"],a:1,w:"Timelines are date slicers."},
+  {q:"LET is for…",o:["Loops","Naming a value once and reusing it","Locking cells","Importing data"],a:1,w:"Readable, faster formulas."}
+ ]},
+ advanced:{title:"Excel Advanced — Power Query & Automation",qs:[
+  {q:"A lead's status changes. The database-correct move:",o:["Overwrite it","Delete the row","Change it and add a History row","Strike through"],a:2,w:"History is added, never erased."},
+  {q:"Open Power Query from a Table:",o:["Insert → Query","Data → From Table/Range","File → Import","Alt+F11"],a:1,w:"Data → From Table/Range."},
+  {q:"Applied Steps matter because…",o:["They log errors","They re-run on Refresh","They save memory","Charts need them"],a:1,w:"Clean once, refresh forever."},
+  {q:"Twelve monthly CSVs in one folder. Combine with…",o:["Copy and paste","Data → Get Data → From Folder","12 formulas","A macro"],a:1,w:"From Folder makes one refreshable Table."},
+  {q:"Report across Leads, Touches and History without lookups:",o:["Triple VLOOKUP","Data Model, relate on Lead_ID","One giant tab","Pivot each"],a:1,w:"Relationships let one pivot span all three."},
+  {q:"The VBA event when a cell changes:",o:["Workbook_Open","Worksheet_Change","OnTime","Auto_Exec"],a:1,w:"Worksheet_Change in that sheet's code."},
+  {q:"Save a VBA workbook as .xlsx:",o:["Nothing happens","The code is deleted","Excel refuses","It converts to Office Scripts"],a:1,w:"Use .xlsm."},
+  {q:"A 7 AM email with the workbook closed needs…",o:["VBA and a PC left on","Office Scripts run by Power Automate","Task Scheduler","It's impossible"],a:1,w:"Scripts plus flows are the modern scheduler."},
+  {q:"VBA runs in…",o:["Excel for the web","Desktop Excel","Both","Neither"],a:1,w:"Desktop only. Office Scripts work on the web."},
+  {q:"Before running new code on your real workbook:",o:["Run it","Test on a copy","Run it at night","Turn off AutoSave"],a:1,w:"Copies are free."}
+ ]}
+};
+
+/* ---------- Checklists & Guides ---------- */
+const SOPS=[
+ {id:"CL-01",tk:"gs",t:"Build a clean tracker — Google Sheets",body:`
+  <ol>
+   <li><b>Name</b> it: <code>Business · Purpose · YYYY</code>.</li>
+   <li><b>Tabs</b>: data tabs, Lists (dropdown sources), Report (totals, pivots, charts), README (what connects to what).</li>
+   <li><b>Structure</b>: headers in row 1, one row per record, a unique key in column A, no merged cells, no totals inside data.</li>
+   <li><b>Dropdowns</b> on every status column, from Lists.</li>
+   <li><b>Protect</b> formula columns and Lists.</li>
+   <li><b>Format</b>: freeze row 1, dark header with white text, alternating colors, one date format per column.</li>
+   <li><b>Share</b>: Restricted, specific people, smallest role.</li>
+   <li><b>Baseline</b>: File → Version history → Name current version "v1".</li>
+  </ol>`},
+ {id:"CL-02",tk:"xl",t:"Build a clean tracker — Excel",body:`
+  <ol>
+   <li><b>Save to OneDrive first</b>, then confirm AutoSave is on.</li>
+   <li><b>Every data range is a named Table</b> (Ctrl+T).</li>
+   <li><b>Validation lists</b> with a Stop alert on status columns.</li>
+   <li><b>Protect</b>: unlock entry columns, then Review → Protect Sheet.</li>
+   <li><b>Format</b>: Freeze Top Row, one date format per column.</li>
+   <li><b>Share</b>: specific people, smallest role.</li>
+   <li>If the file has VBA, it's an <b>.xlsm</b>.</li>
+  </ol>`},
+ {id:"CL-03",tk:"both",t:"Log a lead touch or status change",body:`
+  <ol>
+   <li>Find the lead on the <b>Lookup</b> tab by Lead_ID.</li>
+   <li>Add a <b>Touches</b> row: date, type (call, email, meeting), a short note.</li>
+   <li>Changing status? Change it in Leads and let the script add the <b>History</b> row, or add it yourself.</li>
+   <li>Set the next follow-up date. Red rows are overdue.</li>
+   <li>Texts and calls only with the person's OK.</li>
+  </ol>`},
+ {id:"CL-04",tk:"gs",t:"Morning summary email — Apps Script",body:`
+  <ol>
+   <li>Build a <b>Report</b> tab with your counts.</li>
+   <li>Write <code>emailMe()</code> that sends to <code>Session.getActiveUser().getEmail()</code>.</li>
+   <li><b>Test on a copy.</b> Check it on your phone.</li>
+   <li>Add a time-driven trigger for 7 AM.</li>
+   <li>Keep a SendLog tab: date and what was sent.</li>
+  </ol>`},
+ {id:"CL-05",tk:"both",t:"Monthly sharing check",body:`
+  <ol>
+   <li>Open Share on each file that holds people's details.</li>
+   <li>Remove anyone who no longer needs it; downgrade Editors who only read.</li>
+   <li>No "anyone with the link" on files with names, phones or emails.</li>
+   <li>Glance at Version history: every edit is someone you know.</li>
+   <li>Note the date on the README tab.</li>
+  </ol>`}
+];
+
+const GUIDES=[
+ {tk:"gs",t:"Google Beginner Study Guide",body:`<ul>
+   <li><b>Know cold:</b> Drive folders and Share roles; Gmail labels, filters and search operators; Forms linked to Sheets; autosave and Version history.</li>
+   <li><b>Hands-on:</b> freeze row 1; a dropdown from a Lists range; one custom-formula color rule; a filter view.</li>
+   <li>Run the <b>Workspace Basics</b> and <b>Bridge</b> decks to 100%, twice, a day apart.</li></ul>`},
+ {tk:"gs",t:"Google Intermediate Study Guide",body:`<ul>
+   <li><b>Write from memory:</b> XLOOKUP with a fallback; FILTER with two conditions; QUERY with WHERE, GROUP BY, ORDER BY; the QUERY date syntax.</li>
+   <li><b>Build once in ten minutes:</b> a pivot of bookings by property and month, a chart and a slicer.</li>
+   <li>Deck: <b>Sheets Formulas & QUERY</b> to 100%.</li></ul>`},
+ {tk:"gs",t:"Google Advanced Study Guide",body:`<ul>
+   <li><b>Whiteboard:</b> Leads, Touches, History on Lead_ID; MAXIFS for last contact; why history is never erased.</li>
+   <li><b>Script:</b> hello → menu → onEdit logger → email yourself → daily trigger → read your Lead Kit.</li>
+   <li>Deck: <b>Apps Script</b> to 100%; <b>Good Habits</b> before every exam.</li></ul>`},
+ {tk:"xl",t:"Excel Beginner Study Guide",body:`<ul>
+   <li><b>Know cold:</b> workbook, sheet, cell; why AutoSave needs OneDrive; Ctrl+T and what Tables give you.</li>
+   <li><b>Hands-on:</b> a named Table; a calculated column; a validation list; a formula color rule.</li>
+   <li>Decks: <b>Excel Power Moves</b> to 100%, <b>Bridge</b> once.</li></ul>`},
+ {tk:"xl",t:"Excel Intermediate Study Guide",body:`<ul>
+   <li><b>Write from memory:</b> $ references; IF, COUNTIF, SUMIFS; XLOOKUP; FILTER with (c1)*(c2).</li>
+   <li><b>Build once:</b> a PivotTable, PivotChart, slicer and Timeline.</li></ul>`},
+ {tk:"xl",t:"Excel Advanced Study Guide",body:`<ul>
+   <li><b>Power Query drill:</b> From Table/Range → three Applied Steps → Close & Load → Refresh; one Merge and one Append.</li>
+   <li><b>Automation:</b> read the Worksheet_Change logger; why a scheduled email needs Office Scripts and Power Automate; the .xlsm rule.</li>
+   <li>Decks: <b>Power Query & Data Model</b> and <b>VBA & Office Scripts</b>.</li></ul>`}
+];
+
+/* =============================================================
+   TRACK PLUMBING
+============================================================= */
+const TRACKS={
+ gs:{name:"Google Workspace",ico:"📗",modules:MODULES_GS,exams:EXAMS_GS,
+     decks:()=>({...DECKS_GS,"Excel ↔ Sheets Bridge":DECK_SHARED["Excel ↔ Sheets Bridge"],"Good Habits":DECK_SHARED["Good Habits"]})},
+ xl:{name:"Excel",ico:"📊",modules:MODULES_XL,exams:EXAMS_XL,
+     decks:()=>({...DECKS_XL,"Excel ↔ Sheets Bridge":DECK_SHARED["Excel ↔ Sheets Bridge"],"Good Habits":DECK_SHARED["Good Habits"]})}
+};
+let track='gs', current='dash';
+const $=s=>document.querySelector(s);
+
+function navItems(){
+  const t=TRACKS[track];
+  return [["dash","🏠","Dashboard"],["bridge","🌉","Excel ↔ Sheets Bridge"],
+    ...t.modules.map(m=>[m.id,m.icon,m.title]),
+    ["formref","🔎","Formula Reference"],["cards","🃏","Flashcards"],["exams","🧪","Exams"],["guides","📋","Guides & Checklists"]];
+}
+function renderNav(){
+  const p=getProg();
+  $("#nav").innerHTML=navItems().map(([id,ico,label])=>
+    `<button data-v="${id}" class="${id===current?'active':''}">${ico} <span>${label}</span>${p[id]?'<span class="done-dot">●</span>':''}</button>`).join("");
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{go(b.dataset.v); $("#sidebar").classList.remove("open");});
+  document.querySelectorAll(".trackpill button").forEach(b=>b.classList.toggle("active",b.classList.contains("t-"+track)));
+  $("#brandIco").textContent=TRACKS[track].ico;
+  $("#brandName").textContent=TRACKS[track].name;
+}
+window.setTrack=t=>{
+  if(t===track)return;
+  track=t; document.body.dataset.track=t;
+  fcDeck=null; fcIdx=0; fcOrder=null; examKey=null;
+  const u=getUser(); if(u){u.track=t; store.set(USER_KEY,JSON.stringify(u));}
+  // land on the equivalent view if it exists on the other track, else dashboard
+  const ids=navItems().map(x=>x[0]);
+  if(!ids.includes(current)){
+    const twin=current.replace(/^gs_/,'xl_').replace(/^xl_/, t==='gs'?'gs_':'xl_');
+    current=ids.includes(twin)?twin:'dash';
+  }
+  renderNav(); renderView(current);
+};
+function go(id){ current=id; renderNav(); renderView(id); window.scrollTo(0,0); }
+
+function head(title,lede){return `<div class="vhead"><div class="eyebrow">Bridgehead Learning Lab · ${track==='gs'?'Google track':'Excel track'}</div><h2>${title}</h2><p class="lede">${lede}</p><div class="bridge-rail"></div></div>`;}
+function eiBlock(txt){return `<div class="ei"><div class="ei-t">Good practice</div><p>${txt}</p></div>`;}
+function markBtn(id){const done=!!getProg()[id];return `<button class="mark-btn ${done?'donez':''}" onclick="toggleDone('${id}',this)">${done?'✓ MODULE COMPLETE — TAP TO UNDO':'MARK MODULE COMPLETE'}</button>`;}
+window.toggleDone=(id,btn)=>{const p=getProg();p[id]=!p[id];setProg(p);renderNav();btn.className='mark-btn '+(p[id]?'donez':'');btn.textContent=p[id]?'✓ MODULE COMPLETE — TAP TO UNDO':'MARK MODULE COMPLETE';};
+
+/* ---------- Dashboard ---------- */
+function trackPct(tk){
+  const p=getProg();
+  const ids=[...TRACKS[tk].modules.map(m=>m.id),"bridge"];
+  return Math.round(ids.filter(id=>p[id]).length/ids.length*100);
+}
+function vDash(){
+  const p=getProg(), t=TRACKS[track];
+  const decks=t.decks();
+  const totalCards=Object.values(decks).reduce((a,d)=>a+d.length,0);
+  const totalQs=Object.values(t.exams).reduce((a,e)=>a+e.qs.length,0)+Object.values(TRACKS[track==='gs'?'xl':'gs'].exams).reduce((a,e)=>a+e.qs.length,0);
+  const examLines=tk=>Object.entries(TRACKS[tk].exams).map(([k,e])=>{
+    const s=p['exam_'+tk+'_'+k];
+    return `<tr><td><span class="tag ${tk==='xl'?'txl':'tgs'}">${tk==='xl'?'XL':'GS'}</span>${e.title}</td><td>${s!==undefined?`<b style="color:var(--gold2)">${s}%</b>`:'<span style="color:var(--dim)">not taken</span>'}</td></tr>`;}).join("");
+  return head("Welcome"+(getUser()&&getUser().name?", "+getUser().name.replace(/[<>&"]/g,""):""),"Two tracks: Google (Drive, Gmail, Forms, Sheets and Apps Script) and Excel. Same lessons, same lead tracker examples. Switch any time with the buttons up top.")+`
+  <div class="grid g3">
+    <div class="stat"><div class="n">${MODULES_GS.length+MODULES_XL.length+1}</div><div class="l">Modules (both tracks)</div></div>
+    <div class="stat"><div class="n">${FORMULAS.length}</div><div class="l">Formulas</div></div>
+    <div class="stat"><div class="n">${totalCards}</div><div class="l">Flashcards (this track)</div></div>
+    <div class="stat"><div class="n">${totalQs}</div><div class="l">Exam Questions</div></div>
+    <div class="stat"><div class="n">${SOPS.length}</div><div class="l">Checklists</div></div>
+    <div class="stat"><div class="n">${trackPct(track)}%</div><div class="l">${track==='gs'?'Google':'Excel'} Track Progress</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>📗 Google Track</h3><div class="progressbar"><i style="width:${trackPct('gs')}%"></i></div><p style="margin-top:6px">${trackPct('gs')}% complete</p></div>
+    <div class="card"><h3>📊 Excel Track</h3><div class="progressbar"><i style="width:${trackPct('xl')}%"></i></div><p style="margin-top:6px">${trackPct('xl')}% complete</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Exam Record — both tracks</h3>
+  <table><thead><tr><th>Exam</th><th>Best Score</th></tr></thead><tbody>${examLines('gs')}${examLines('xl')}</tbody></table></div>
+  ${eiBlock("Build for the person who uses it, usually you on a phone in a hurry. Clean data, honest charts and history you never erase make every tool here worth trusting.")}
+  <div class="grid g2" style="margin-top:8px">
+    <div class="card click" onclick="go('bridge')"><h3>🌉 Start here: the Bridge</h3><p>Every idea mapped across Excel and Google Sheets, so a formula that worked in one is never a dead end in the other.</p></div>
+    <div class="card click" onclick="go('exams')"><h3>🧪 Test out</h3><p>Already know it? Take your level's exam on either track. 80% or better moves you up a level.</p></div>
+  </div>`;
+}
+
+/* ---------- Bridge ---------- */
+function vBridge(){
+  return head("Excel ↔ Sheets Bridge","Every idea in both programs, so you're never stuck when the platform changes.")+`
+  <input class="searchbox" id="bridgeSearch" placeholder="Search the bridge… (e.g., VBA, pivot, save)" oninput="filterBridge(this.value)">
+  <table id="bridgeTable"><thead><tr><th style="width:16%">Concept</th><th style="width:27%">📊 Excel</th><th style="width:27%">📗 Google Sheets</th><th>Notes</th></tr></thead>
+  <tbody>${BRIDGE.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="why">${r[3]}</td></tr>`).join("")}</tbody></table>
+  ${eiBlock("Nobody is bad at spreadsheets because a formula acted differently on the other platform. The tool changed, not you. This table does the translating.")}
+  ${markBtn('bridge')}`;
+}
+window.filterBridge=v=>{v=v.toLowerCase();document.querySelectorAll("#bridgeTable tbody tr").forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(v)?"":"none";});};
+
+/* ---------- Slide modules ---------- */
+const slidePos={};
+function vModule(m){
+  const i=slidePos[m.id]||0, s=m.slides[i];
+  const lvl={beg:["beg","BEGINNER"],int:["int","INTERMEDIATE"],adv:["adv","ADVANCED"]}[m.level];
+  return head(m.icon+" "+m.title,m.blurb)+`
+  <span class="tag ${lvl[0]}">${lvl[1]}</span><span class="tag ${track==='xl'?'txl':'tgs'}">${track==='xl'?'EXCEL':'GOOGLE'} TRACK</span><span class="tag">SLIDE TUTORIAL · ${m.slides.length} STEPS</span>
+  <div class="slide-wrap" style="margin-top:14px">
+    <div class="s-mod">${m.title} · Step ${i+1} of ${m.slides.length}</div>
+    <h3>${s.t}</h3>
+    <div class="slide-body">${s.b}</div>
+    <div class="rec-note">🎥 Tip: do each step yourself in another tab as you read it. Read them aloud while you screen-record and you have your own how-to video.</div>
+    <div class="slide-nav">
+      <button onclick="slideMove('${m.id}',-1)">◀ PREV</button>
+      <span class="pos">${i+1} / ${m.slides.length}</span>
+      <button onclick="slideMove('${m.id}',1)">NEXT ▶</button>
+    </div>
+  </div>
+  ${eiBlock(m.ei)}
+  ${markBtn(m.id)}`;
+}
+window.slideMove=(id,d)=>{const m=TRACKS[track].modules.find(x=>x.id===id);slidePos[id]=Math.min(Math.max((slidePos[id]||0)+d,0),m.slides.length-1);renderView(id);};
+
+/* ---------- Formula reference ---------- */
+function vFormRef(){
+  const list=FORMULAS.filter(f=>f.tr==="both"||f.tr===track);
+  const cats=[...new Set(list.map(f=>f.cat))];
+  const badge=f=>f.tr==="both"?'<span class="tag">EXCEL + SHEETS</span>':(f.tr==="xl"?'<span class="tag txl">EXCEL ONLY</span>':'<span class="tag tgs">SHEETS ONLY</span>');
+  return head("Formula Reference","Functions for the "+(track==='xl'?'Excel':'Google')+" track. Ones that work in both are marked. Switch tracks to see the other side's extras.")+`
+  <input class="searchbox" id="fSearch" placeholder="Search formulas… (e.g., QUERY, LAMBDA, date)" oninput="filterForm(this.value)">
+  <div id="fList">${cats.map(c=>`<h3 style="margin:20px 0 4px;color:var(--gold2)">${c}</h3>`+
+    list.filter(f=>f.cat===c).map(f=>`<div class="card fitem" style="margin-bottom:10px"><h3>${f.n} ${badge(f)}</h3><code>${f.s}</code><p style="margin-top:8px">${f.ex}</p></div>`).join("")).join("")}
+  </div>`;
+}
+window.filterForm=v=>{v=v.toLowerCase();document.querySelectorAll("#fList .fitem").forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(v)?"":"none";});};
+
+/* ---------- Flashcards ---------- */
+let fcDeck=null, fcIdx=0, fcOrder=null;
+function shuffledOrder(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function vCards(){
+  const decks=TRACKS[track].decks();
+  if(!fcDeck||!decks[fcDeck]){fcDeck=Object.keys(decks)[0];fcIdx=0;fcOrder=null;}
+  const deck=decks[fcDeck];
+  if(!fcOrder||fcOrder.length!==deck.length)fcOrder=[...Array(deck.length).keys()];
+  const [q,a]=deck[fcOrder[fcIdx]];
+  return head("Flashcards","Tap the card to flip. Run a deck to 100%, twice, a day apart.")+`
+  <div class="fc-decksel">${Object.keys(decks).map(d=>`<button class="${d===fcDeck?'active':''}" onclick="pickDeck('${d.replace(/'/g,"\\'")}')">${d} (${decks[d].length})</button>`).join("")}</div>
+  <div class="fc-stage"><div class="fc-card" id="fcCard" onclick="this.classList.toggle('flip')" role="button" tabindex="0" aria-label="Flashcard — tap to flip">
+    <div class="fc-face"><div class="fc-lab">PROMPT · ${fcDeck}</div><div class="fc-txt">${q}</div></div>
+    <div class="fc-face back"><div class="fc-lab" style="color:var(--accent2)">ANSWER</div><div class="fc-txt">${a}</div></div>
+  </div></div>
+  <div class="fc-controls">
+    <button onclick="fcMove(-1)">◀ PREV</button>
+    <button onclick="fcShuffle()">🔀 SHUFFLE</button>
+    <button onclick="fcMove(1)">NEXT ▶</button>
+  </div>
+  <div class="fc-pos">Card ${fcIdx+1} of ${deck.length}</div>`;
+}
+window.pickDeck=d=>{fcDeck=d;fcIdx=0;fcOrder=null;renderView('cards');};
+window.fcMove=d=>{const n=TRACKS[track].decks()[fcDeck].length;fcIdx=(fcIdx+d+n)%n;renderView('cards');};
+window.fcShuffle=()=>{fcOrder=shuffledOrder(TRACKS[track].decks()[fcDeck].length);fcIdx=0;renderView('cards');};
+document.addEventListener('keydown',e=>{if(current==='cards'&&(e.key===' '||e.key==='Enter')&&document.activeElement?.id==='fcCard'){e.preventDefault();document.getElementById('fcCard').classList.toggle('flip');}});
+
+/* ---------- Exams ---------- */
+let examKey=null;
+function vExams(){
+  const t=TRACKS[track];
+  if(!examKey){
+    return head("Exams: "+(track==='xl'?'Excel':'Google')+" track","Ten questions per level. 80% moves you up. Every miss comes with the why. Switch tracks for the other program's exams.")+`
+    <div class="grid g3">${Object.entries(t.exams).map(([k,e])=>{
+      const s=getProg()['exam_'+track+'_'+k];
+      return `<div class="card click" onclick="openExam('${k}')"><h3>${e.title.split(' — ')[0]}</h3><p>${e.title.split(' — ')[1]} · ${e.qs.length} questions</p><p style="margin-top:8px">${s!==undefined?'Best: <b style=\"color:var(--gold2)\">'+s+'%</b>':'Not yet taken'}</p></div>`;}).join("")}
+    </div>
+    ${eiBlock("Exams are open book on purpose; real work is too. They check whether you can find and use the right tool.")}`;
+  }
+  const e=t.exams[examKey];
+  return head(e.title,"Select one answer per question, then grade. Explanations unlock on grading.")+`
+  <button class="mark-btn" style="margin:0 0 18px" onclick="examKey=null;renderView('exams')">◀ ALL EXAMS</button>
+  <div id="examBody">${e.qs.map((q,qi)=>`
+    <div class="q" id="q${qi}"><div class="q-t">${qi+1}. ${q.q}</div>
+    ${q.o.map((o,oi)=>`<label><input type="radio" name="q${qi}" value="${oi}"> <span>${o}</span></label>`).join("")}
+    <div class="expl"><span class="ans">CORRECT: ${q.o[q.a]}</span><br><span class="why2">${q.w}</span></div></div>`).join("")}
+  </div>
+  <button id="gradeBtn" onclick="gradeExam()">GRADE EXAM</button>
+  <div id="examScore"></div>`;
+}
+window.openExam=k=>{examKey=k;renderView('exams');};
+window.gradeExam=()=>{
+  const e=TRACKS[track].exams[examKey];let right=0;
+  e.qs.forEach((q,qi)=>{
+    const el=document.getElementById('q'+qi);
+    const sel=document.querySelector(`input[name="q${qi}"]:checked`);
+    const ok=sel&&Number(sel.value)===q.a; if(ok)right++;
+    el.classList.add('graded',ok?'ok':'bad');
+  });
+  const pct=Math.round(right/e.qs.length*100);
+  const key='exam_'+track+'_'+examKey, prev=getProg()[key];
+  if(prev===undefined||pct>prev)markDone(key,pct);
+  document.getElementById('examScore').textContent=`Score: ${right}/${e.qs.length} — ${pct}% ${pct>=80?'· LEVEL CLEARED ✓':'· Review the misses and run it again.'}`;
+  try{document.getElementById('examScore').scrollIntoView({block:'center'});}catch(err){}
+};
+
+/* ---------- Guides & SOPs ---------- */
+function vGuides(){
+  const tkTag=tk=>tk==='both'?'<span class="tag">BOTH</span>':(tk==='xl'?'<span class="tag txl">EXCEL</span>':'<span class="tag tgs">GOOGLE</span>');
+  const order=x=>(x.tk===track?0:(x.tk==='both'?1:2));
+  const gs=[...GUIDES].sort((a,b)=>order(a)-order(b));
+  const ss=[...SOPS].sort((a,b)=>order(a)-order(b));
+  return head("Guides & Checklists","Study guides and step-by-step checklists. Your current track floats to the top.")+`
+  <h3 style="margin:6px 0 10px;color:var(--gold2)">Study Guides</h3>
+  ${gs.map(g=>`<details><summary>${g.t} ${tkTag(g.tk)}</summary><div class="d-body">${g.body}</div></details>`).join("")}
+  <h3 style="margin:24px 0 10px;color:var(--gold2)">Checklists</h3>
+  ${ss.map(s=>`<details><summary>${s.id} — ${s.t} ${tkTag(s.tk)}</summary><div class="d-body">${s.body}</div></details>`).join("")}
+  ${eiBlock("A checklist is a promise you make to yourself in advance. Follow it on the busy days; that's when it pays.")}`;
+}
+
+/* ---------- Router ---------- */
+function renderView(id){
+  const main=$("#main");
+  let html="";
+  if(id==="dash")html=vDash();
+  else if(id==="bridge")html=vBridge();
+  else if(id==="formref")html=vFormRef();
+  else if(id==="cards")html=vCards();
+  else if(id==="exams")html=vExams();
+  else if(id==="guides")html=vGuides();
+  else{const m=TRACKS[track].modules.find(x=>x.id===id); html=m?vModule(m):vDash();}
+  main.innerHTML=`<div class="view on">${html}</div>`;
+}
+window.go=go;
+
+/* ---------- Start screen ---------- */
+function getUser(){ try{return JSON.parse(store.get(USER_KEY)||"null");}catch(e){return null;} }
+function enterApp(user){
+  track=user.track==='xl'?'xl':'gs';
+  document.body.dataset.track=track;
+  $("#gate").style.display="none";
+  $("#app").classList.add("open");
+  $("#whoami").textContent=((user.name||"").slice(0,30)||"Learner")+" · "+String(user.level||"beginner").toUpperCase();
+  renderNav(); renderView(current);
+}
+$("#enterBtn").onclick=()=>{
+  const level=$("#gLevel").value||"beginner", name=$("#gName").value.trim().slice(0,30), tk=$("#gTrack").value;
+  const user={level,name,track:tk};
+  store.set(USER_KEY,JSON.stringify(user));
+  enterApp(user);
+};
+$("#gName").addEventListener("keydown",e=>{if(e.key==="Enter")$("#enterBtn").click();});
+$("#signout").onclick=()=>{store.del(USER_KEY);location.reload();};
+$("#menuToggle").onclick=()=>$("#sidebar").classList.toggle("open");
+(function(){ const u=getUser(); if(u&&u.level)enterApp(u);
+  const h=(location.hash||'').slice(1); if(u&&(h==='gs'||h==='xl')) setTrack(h);
+  if(!u&&(h==='gs'||h==='xl')) $("#gTrack").value=h; })();
+</script>
+</body>
+</html>
