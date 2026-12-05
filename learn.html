@@ -585,8 +585,9 @@ function readLeads() {
      <li>The <b>MLS</b> (Multiple Listing Service) is the agents' shared database of homes for sale. In the Phoenix area it's run by a regional MLS that agents join.</li>
      <li>Access comes through a licensed agent or broker who belongs to it. You can't buy a login on your own.</li>
      <li>Listing sites like Zillow and Redfin show much of it, under their own terms. Browse them by hand; their terms don't allow automated reading.</li>
-     <li>The path for you: partner with an agent who shares the leads their MLS rules allow, in writing.</li></ol>
-     <p>MLS and data-sharing rules vary. Your agent partner and their MLS decide, and Wayne's attorney reviews any agreement.</p>`},
+     <li>Until then, everything here runs on public info: listing sites browsed by hand, county records, city permits.</li>
+     <li>Later, line up an agent partner who can share the leads their MLS rules allow, in writing.</li></ol>
+     <p>MLS and data-sharing rules vary. The agent and their MLS decide what can be shared, and Wayne's attorney reviews any agreement.</p>`},
    {t:"Leads hiding in listings",b:`<ol>
      <li><b>FSBO</b> (For Sale By Owner): no agent, often open to help.</li>
      <li><b>Expired</b> and <b>withdrawn</b>: didn't sell, owner may want another plan, like renting it out.</li>
@@ -603,7 +604,7 @@ function readLeads() {
      <li>Days on market: <code>=IF(E2="","",TODAY()-E2)</code>.</li>
      <li>Flag long ones: conditional formatting, custom formula <code>=$F2&gt;90</code>.</li>
      <li>Count by type: <code>=COUNTIFS(C:C,"Expired",I:I,"New")</code>.</li>
-     <li>Never paste a whole MLS export into a shared sheet. Keep only what your agreement allows.</li></ol>`}
+     <li>Once you have an agent partner, keep only the MLS data your written agreement allows.</li></ol>`}
   ]},
  {id:"gs_permits",title:"Permits & New Builds",level:"int",icon:"🏗️",
   blurb:"Building permits tell you what's coming months before it opens or lists.",
@@ -891,7 +892,7 @@ const DECKS_GS={
   ["What breaks a spilling FILTER?","Anything typed in its landing zone → #REF!."]
  ],
  "Lead Programs":[
-  ["Who can get into the MLS?","Licensed agents and brokers who belong to it. You get listing leads through an agent partner, inside their MLS rules."],
+  ["Who can get into the MLS?","Licensed agents and brokers who belong to it. Until you line up an agent partner, work from public info."],
   ["Four listing types worth watching.","FSBO, expired or withdrawn, price cuts or long days on market, and new construction."],
   ["Where's the owner of record for a home?","The county assessor's parcel search. Public, searched by hand."],
   ["Why do permits make good leads?","They're filed before work starts, so you see a new home or shop months early."],
