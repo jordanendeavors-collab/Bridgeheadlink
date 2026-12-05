@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bridgehead · Admin</title>
+<meta name="theme-color" content="#004C54">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--accent:#B6D63C;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--accent:#B6D63C;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+h1,h2,h3{font-family:Cambria,Caladea,Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .4em}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--brand);color:#fff;border-bottom:4px solid var(--accent)}
+.top .in{max-width:760px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0}
+.mark svg{flex:none}
+.mark b{display:block;font:700 20px/1.1 Cambria,Caladea,Georgia,serif}
+.mark small{display:block;color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tt{flex:none;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.note{font-size:15px;color:var(--mute)}
+footer{max-width:760px;margin:0 auto;padding-block:8px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:14px;color:var(--mute)}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.btn.big{width:100%;font-size:18px;padding:14px 18px;text-align:center}
+.btn.sm{padding:7px 12px;font-size:14px}
+.btn[disabled]{opacity:.6;cursor:default}
+label{display:block;font-size:15px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.bad{color:var(--bad)}
+.good{color:var(--good)}
+.hide{display:none}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--ink)}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item h3{font-size:18px;margin:6px 0 4px}
+.item p{margin:0 0 4px;white-space:pre-line}
+.item .when{font-size:14px;color:var(--mute)}
+.tools{list-style:none;margin:0;padding:0}
+.tools li{padding:10px 0;border-bottom:1px solid var(--line)}
+.tools li:last-child{border:0}
+.tools a{font-weight:700}
+.tools span{display:block;font-size:15px;color:var(--mute)}
+.warn{border-left:4px solid var(--accent);padding:10px 12px;background:var(--chip);border-radius:8px;font-size:15px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding:4px 2px;margin:0 0 10px}
+.bub{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-line;word-wrap:break-word}
+.bub.me{align-self:flex-end;background:var(--btn);color:var(--btnInk);border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:var(--chip);color:var(--ink);border-bottom-left-radius:4px}
+.bub small{display:block;font-size:12px;opacity:.8;margin-top:3px}
+textarea{width:100%;min-height:80px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.demo{background:var(--accent);color:#061a1d;text-align:center;font-weight:700;font-size:14px;padding:6px 16px}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.opts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0}
+.opts label{display:flex;align-items:center;gap:6px;font-weight:400;color:var(--ink);margin:0;font-size:16px}
+.opts input{width:auto;margin:0}
+.hint{font-size:14px;color:var(--mute);margin:2px 0 0}
+details.web summary{cursor:pointer;font-weight:700;color:var(--link)}
+code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:15px}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.list button{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 2px;cursor:pointer}
+.list button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.list b{font-size:18px}
+.list .sub{display:block;font-size:14px;color:var(--mute)}
+.list .last{display:block;font-size:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip.wait{background:var(--accent);color:#061a1d}
+.chip.off{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font:700 24px/1.1 Cambria,Caladea,Georgia,serif}
+.stat span{font-size:13px;color:var(--mute)}
+dl{margin:0}
+dt{font-size:14px;font-weight:700;color:var(--mute);margin-top:10px}
+dd{margin:2px 0 0;white-space:pre-line}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv span:nth-child(odd){color:var(--mute);font-weight:700}
+.back{margin:0 0 12px}
+.sw{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:400;color:var(--ink);margin:0}
+.sw input{width:auto;margin:0}
+.log{font-size:14px;color:var(--mute);margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="demo hide" id="demoBar">Sample admin view. Every client here is made up.</div>
+<header class="top"><div class="in">
+  <a class="mark" href="/" aria-label="Bridgehead home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="8" fill="#B6D63C"/><path d="M6 24h22M9.5 24V12M24.5 24V12M9.5 14.5c3.5 6 11.5 6 15 0" fill="none" stroke="#004C54" stroke-width="2.6" stroke-linecap="round"/></svg><span><small>Admin</small><b>Bridgehead</b></span></a>
+  <button class="tt" id="themeBtn" type="button" aria-label="Switch light or dark">◐ <span id="themeLbl">Dark</span></button>
+</div></header>
+
+<main id="main" tabindex="-1">
+  <section class="card" id="vLoad"><p class="note">Loading…</p></section>
+
+  <section class="card hide" id="vOff">
+    <h1 style="font-size:26px">Admin</h1>
+    <p>Admin sign-in opens once the client portal script is installed and its web address is added to this page.</p>
+    <p><a class="btn p" href="/admin?demo=1">Open the sample admin view</a></p>
+    <p class="note" style="margin:0">The sample uses made-up clients, so it's safe to show anyone.</p>
+  </section>
+
+  <section class="card hide" id="vAsk">
+    <h1 style="font-size:26px">Admin sign-in</h1>
+    <p>Enter the Bridgehead account address. You'll get a one-time sign-in link. Any other address gets nothing.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" inputmode="email" maxlength="160">
+    <div style="height:12px"></div>
+    <button class="btn p big" id="askBtn" type="button">Email me a sign-in link</button>
+    <div id="askMsg" role="status" aria-live="polite" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card hide" id="vSent">
+    <h1 style="font-size:26px">Check the Bridgehead inbox</h1>
+    <p>If that's the Bridgehead account, a sign-in link is on its way. It works once and expires in 15 minutes.</p>
+    <p class="note">Not there? Check spam, or <a href="#" id="again">try again</a>.</p>
+  </section>
+
+  <section class="card hide" id="vBad">
+    <h1 style="font-size:26px">That link didn't work</h1>
+    <p>Sign-in links work once and expire after 15 minutes.</p>
+    <button class="btn p" id="badBtn" type="button">Get a new link</button>
+  </section>
+
+  <!-- client list -->
+  <div class="hide" id="vList">
+    <section class="card">
+      <div class="row">
+        <h1 style="font-size:26px;margin:0">Clients</h1>
+        <span class="row" style="gap:8px"><button class="btn sm" id="refBtn" type="button">Refresh</button><button class="btn sm" id="outBtn" type="button">Sign out</button></span>
+      </div>
+      <label class="sw" style="margin-top:12px"><input type="checkbox" id="mask"> Hide emails and phone numbers (for showing people)</label>
+    </section>
+    <div class="stats">
+      <div class="stat"><b id="stA">0</b><span>Active</span></div>
+      <div class="stat"><b id="stW">0</b><span>Waiting on you</span></div>
+      <div class="stat"><b id="stI">0</b><span>Intake in</span></div>
+    </div>
+    <section class="card"><ul class="list" id="cList"></ul></section>
+    <p class="note" id="listNote">Add or pause clients on the Clients tab of the Bridgehead Clients Sheet.</p>
+  </div>
+
+  <!-- one client -->
+  <div class="hide" id="vClient">
+    <div class="back"><button class="btn sm" id="backBtn" type="button">← All clients</button></div>
+    <section class="card">
+      <h1 style="font-size:26px;margin:0 0 6px" id="cName">Client</h1>
+      <div class="kv" id="cInfo"></div>
+      <h2 style="font-size:18px;margin:14px 0 4px">Welcome note they see</h2>
+      <p id="cWelcome" style="white-space:pre-line;margin:0"></p>
+    </section>
+    <section class="card">
+      <h2 style="font-size:20px">Chat</h2>
+      <div class="chat" id="cChat" aria-live="polite"></div>
+      <label for="rText">Reply</label>
+      <textarea id="rText" maxlength="2000"></textarea>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="rNotify"> Also email them a short heads-up</label>
+      <div style="height:10px"></div>
+      <button class="btn p" id="rBtn" type="button">Post reply</button><span id="rMsg" role="status" aria-live="polite"></span>
+    </section>
+    <section class="card">
+      <h2 style="font-size:20px">Notes and next steps on their page</h2>
+      <div id="cItems"></div>
+      <p class="note" style="margin:8px 0 0">Add or hide these on the Items tab of the Sheet.</p>
+    </section>
+    <section class="card">
+      <h2 style="font-size:20px">Website intake</h2>
+      <p class="note" id="cIxAt" style="margin:0"></p>
+      <dl id="cIx"></dl>
+    </section>
+    <section class="card">
+      <h2 style="font-size:20px">Recent activity</h2>
+      <ul class="log" id="cLog"></ul>
+      <p class="note hide" id="seeClient" style="margin:10px 0 0"><a href="/portal?demo=1">See what a client sees</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <nav><a href="/">Bridgehead home</a><a href="/privacy">Privacy notice</a></nav>
+</footer>
+
+<script>
+/* ===== Owner settings: change this line only ===== */
+var PORTAL_ENDPOINT = '';   /* same Apps Script web app URL as portal.html (ends in /exec). Blank = admin sign-in stays closed. */
+/* ================================================= */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'bh_admin_s', MASK = 'bh_admin_mask';
+  var views = ['vLoad', 'vOff', 'vAsk', 'vSent', 'vBad', 'vList', 'vClient'];
+  function show(id) { views.forEach(function (v) { $(v).classList.toggle('hide', v !== id); }); try { $('main').focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (e) {} }
+  function getS() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function setS(s) { try { if (s) localStorage.setItem(KEY, s); else localStorage.removeItem(KEY); } catch (e) {} }
+  function txt(el, s) { el.textContent = s == null ? '' : String(s); return el; }
+  function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) txt(e, s); return e; }
+
+  function current() {
+    var a = document.documentElement.getAttribute('data-theme');
+    if (a === 'dark' || a === 'light') return a;
+    try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  function showTheme() { $('themeLbl').textContent = current() === 'dark' ? 'Light' : 'Dark'; }
+  $('themeBtn').addEventListener('click', function () {
+    var t = current() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('bh_site_theme', t); } catch (e) {}
+    showTheme();
+  });
+  showTheme();
+
+  /* hide emails and phones when showing people */
+  var masked = false;
+  try { masked = localStorage.getItem(MASK) === '1'; } catch (e) {}
+  $('mask').checked = masked;
+  function hideEmail(e) { e = String(e || ''); var i = e.indexOf('@'); return masked && i > 0 ? e.charAt(0) + '•••' + e.slice(i) : e; }
+  function hidePhone(p) { p = String(p || ''); return masked && p ? '•••-••' + p.replace(/\D/g, '').slice(-2) : p; }
+  $('mask').addEventListener('change', function () {
+    masked = $('mask').checked;
+    try { localStorage.setItem(MASK, masked ? '1' : '0'); } catch (e) {}
+    if (lastList) renderList(lastList);
+  });
+
+  function api(body) {
+    var ctl = null; try { ctl = new AbortController(); } catch (e) {}
+    var t = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} }, 25000);
+    return fetch(PORTAL_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { clearTimeout(t); return j || {}; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function signedOut() { setS(''); show('vAsk'); $('askMsg').innerHTML = '<p class="note">Your admin sign-in ended. Ask for a new link.</p>'; }
+
+  /* ---------- sample data for showing people (all made up) ---------- */
+  var SAMPLE = {
+    clients: [
+      { email: 'jordan@example.com', name: 'Jordan Rivers', status: 'Active', added: 'Nov 18, 2026', items: 4, messages: 5, intakeAt: 'Dec 3, 4:12 PM', last: { from: 'client', at: 'Dec 5, 9:15 AM', text: 'Pulled six addresses on my street list. Can we go over them Monday?' } },
+      { email: 'casey@example.com', name: 'Casey Morgan', status: 'Active', added: 'Nov 25, 2026', items: 2, messages: 2, intakeAt: '', last: { from: 'wayne', at: 'Dec 4, 2:40 PM', text: 'Kickoff is set for Wednesday. Fill in the website form when you can.' } },
+      { email: 'taylor@example.com', name: 'Taylor Brooks', status: 'Paused', added: 'Oct 30, 2026', items: 3, messages: 7, intakeAt: 'Nov 12, 10:05 AM', last: { from: 'wayne', at: 'Nov 20, 11:00 AM', text: 'Site is live. Holler if anything needs a tweak.' } }
+    ],
+    detail: {
+      'jordan@example.com': {
+        client: { email: 'jordan@example.com', name: 'Jordan Rivers', status: 'Active', phone: '480-555-0142', added: 'Nov 18, 2026', welcome: 'Good meeting you. This is where our notes, next steps and links live.' },
+        items: [
+          { type: 'Next step', title: 'Pick five target streets', detail: 'Use the owner lookup and list the addresses you want to reach first.', date: 'Dec 8, 2026', shown: true },
+          { type: 'Meeting', title: 'Monday review', detail: 'Thirty minutes on the street list.', date: 'Dec 8, 2026', shown: true },
+          { type: 'Document', title: 'Lead tracker', detail: 'Your copy of the tracker Sheet.', date: '', shown: true },
+          { type: 'Note', title: 'Draft homepage copy', detail: 'Still writing it. Hidden until it is ready.', date: '', shown: false }
+        ],
+        messages: [
+          { from: 'wayne', at: 'Dec 2, 8:30 AM', text: 'Welcome aboard. Drop questions here any time.' },
+          { from: 'you', at: 'Dec 2, 9:01 AM', text: 'Thanks. Where do I start?' },
+          { from: 'wayne', at: 'Dec 2, 9:20 AM', text: 'Start with the owner lookup. Pick one street you know well.' },
+          { from: 'you', at: 'Dec 3, 4:15 PM', text: 'Sent the website form.' },
+          { from: 'you', at: 'Dec 5, 9:15 AM', text: 'Pulled six addresses on my street list. Can we go over them Monday?' }
+        ],
+        intake: { at: 'Dec 3, 4:12 PM', answers: [
+          { q: 'Business name', a: 'Rivers Home Services' }, { q: 'What they do', a: 'Handyman and small remodel jobs.' },
+          { q: 'Areas served', a: 'Gilbert, Mesa, Chandler' }, { q: 'Main job of site', a: 'Get phone calls' },
+          { q: 'Pages', a: 'Home; Services; Reviews; Contact' }, { q: 'Features', a: 'Click to call; Contact form; Photo gallery' },
+          { q: 'Look and feel', a: 'Clean, local, trustworthy' }, { q: 'When live', a: 'Within 30 days' } ] },
+        log: [ { at: 'Dec 2, 8:58 AM', event: 'signed in' }, { at: 'Dec 3, 4:12 PM', event: 'sent website intake' }, { at: 'Dec 5, 9:15 AM', event: 'sent a message' } ]
+      },
+      'casey@example.com': {
+        client: { email: 'casey@example.com', name: 'Casey Morgan', status: 'Active', phone: '602-555-0188', added: 'Nov 25, 2026', welcome: 'Glad to be working together. Next steps live here.' },
+        items: [
+          { type: 'Meeting', title: 'Kickoff call', detail: 'Goals for the first month.', date: 'Dec 10, 2026', shown: true },
+          { type: 'Next step', title: 'Website form', detail: 'Fill it in on your page before kickoff.', date: '', shown: true }
+        ],
+        messages: [
+          { from: 'you', at: 'Dec 4, 2:10 PM', text: 'When is kickoff?' },
+          { from: 'wayne', at: 'Dec 4, 2:40 PM', text: 'Kickoff is set for Wednesday. Fill in the website form when you can.' }
+        ],
+        intake: null, log: [ { at: 'Dec 4, 2:05 PM', event: 'signed in' } ]
+      },
+      'taylor@example.com': {
+        client: { email: 'taylor@example.com', name: 'Taylor Brooks', status: 'Paused', phone: '', added: 'Oct 30, 2026', welcome: 'Your site is live. Thanks for trusting Bridgehead with it.' },
+        items: [
+          { type: 'Link', title: 'Your live site', detail: 'Launched Nov 20.', date: 'Nov 20, 2026', shown: true },
+          { type: 'Note', title: 'Follow-up in 90 days', detail: 'Check reviews and calls.', date: 'Feb 18, 2027', shown: true },
+          { type: 'Document', title: 'Site handoff notes', detail: 'Logins live with the client, not here.', date: '', shown: true }
+        ],
+        messages: [ { from: 'wayne', at: 'Nov 20, 11:00 AM', text: 'Site is live. Holler if anything needs a tweak.' } ],
+        intake: { at: 'Nov 12, 10:05 AM', answers: [ { q: 'Business name', a: 'Brooks Pool Care' }, { q: 'Main job of site', a: 'Get form leads' } ] },
+        log: [ { at: 'Nov 20, 11:00 AM', event: 'Wayne replied' } ]
+      }
+    }
+  };
+
+  /* ---------- list ---------- */
+  var DEMO = false, lastList = null, openEmail = '';
+  function renderList(list) {
+    lastList = list;
+    var box = $('cList'); box.innerHTML = '';
+    var a = 0, w = 0, ix = 0;
+    list = list.slice().sort(function (x, y) {
+      var wx = x.last && x.last.from === 'client' ? 0 : 1, wy = y.last && y.last.from === 'client' ? 0 : 1;
+      if (wx !== wy) return wx - wy;
+      var px = String(x.status).toLowerCase() === 'active' ? 0 : 1, py = String(y.status).toLowerCase() === 'active' ? 0 : 1;
+      return px - py || String(x.name || x.email).localeCompare(String(y.name || y.email));
+    });
+    if (!list.length) box.appendChild(mk('li', 'note', 'No clients yet. Add a row on the Clients tab of the Sheet.'));
+    list.forEach(function (c) {
+      var active = String(c.status).toLowerCase() === 'active';
+      var waiting = c.last && c.last.from === 'client';
+      if (active) a++; if (waiting) w++; if (c.intakeAt) ix++;
+      var li = mk('li'), b = mk('button');
+      b.type = 'button';
+      b.appendChild(mk('b', '', c.name || hideEmail(c.email)));
+      b.appendChild(mk('span', 'sub', hideEmail(c.email) + (c.added ? ' · added ' + c.added : '')));
+      if (c.last) b.appendChild(mk('span', 'last', (c.last.from === 'client' ? 'They wrote: ' : 'You: ') + c.last.text));
+      var ch = mk('div', 'chips');
+      ch.appendChild(mk('span', active ? 'chip' : 'chip off', active ? 'Active' : (c.status || 'Paused')));
+      if (waiting) ch.appendChild(mk('span', 'chip wait', 'Waiting on you'));
+      ch.appendChild(mk('span', 'chip off', c.intakeAt ? 'Intake in' : 'No intake yet'));
+      ch.appendChild(mk('span', 'chip off', (c.items || 0) + ' items · ' + (c.messages || 0) + ' messages'));
+      b.appendChild(ch);
+      b.addEventListener('click', function () { openClient(c.email); });
+      li.appendChild(b); box.appendChild(li);
+    });
+    txt($('stA'), a); txt($('stW'), w); txt($('stI'), ix);
+  }
+  function loadList() {
+    if (DEMO) { renderList(SAMPLE.clients); show('vList'); return; }
+    show('vLoad');
+    api({ action: 'admin_list', s: getS() }).then(function (d) {
+      if (d.ok) { renderList(d.clients || []); show('vList'); } else signedOut();
+    }).catch(function () { show('vAsk'); $('askMsg').innerHTML = '<p class="bad">Could not reach the portal service. Try again in a minute.</p>'; });
+  }
+
+  /* ---------- one client ---------- */
+  function renderChat(list) {
+    var box = $('cChat'); box.innerHTML = '';
+    list = Array.isArray(list) ? list : [];
+    if (!list.length) box.appendChild(mk('p', 'note', 'No messages yet.'));
+    list.forEach(function (m) {
+      var b = mk('div', 'bub ' + (m.from === 'wayne' ? 'me' : 'them'), m.text);
+      b.appendChild(mk('small', '', (m.from === 'wayne' ? 'You' : 'Client') + (m.at ? ' · ' + m.at : '')));
+      box.appendChild(b);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderClient(d) {
+    var c = d.client || {};
+    openEmail = c.email;
+    txt($('cName'), c.name || hideEmail(c.email));
+    var info = $('cInfo'); info.innerHTML = '';
+    [['Email', hideEmail(c.email)], ['Phone', hidePhone(c.phone)], ['Status', c.status], ['Added', c.added]].forEach(function (p) {
+      if (!p[1]) return; info.appendChild(mk('span', '', p[0])); info.appendChild(mk('span', '', p[1]));
+    });
+    txt($('cWelcome'), c.welcome || 'No welcome note yet.');
+    renderChat(d.messages);
+    var ib = $('cItems'); ib.innerHTML = '';
+    (d.items || []).forEach(function (it) {
+      var w = mk('div', 'item');
+      w.appendChild(mk('span', 'chip', it.type || 'Note'));
+      if (it.shown === false) { txt(w.appendChild(mk('span', 'chip off', '')), 'Hidden from client'); }
+      if (it.title) w.appendChild(mk('h3', '', it.title));
+      if (it.detail) w.appendChild(mk('p', '', it.detail));
+      if (it.date) w.appendChild(mk('div', 'when', it.date));
+      if (it.link && /^https:\/\/[^\s<>"']+$/.test(it.link)) { var a = mk('a', '', 'Open'); a.href = it.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; w.appendChild(a); }
+      ib.appendChild(w);
+    });
+    if (!(d.items || []).length) ib.appendChild(mk('p', 'note', 'Nothing on their page yet.'));
+    var dl = $('cIx'); dl.innerHTML = '';
+    if (d.intake && d.intake.answers && d.intake.answers.length) {
+      txt($('cIxAt'), 'Sent ' + d.intake.at);
+      d.intake.answers.forEach(function (p) { dl.appendChild(mk('dt', '', p.q)); dl.appendChild(mk('dd', '', p.a)); });
+    } else txt($('cIxAt'), 'Not sent yet.');
+    var lg = $('cLog'); lg.innerHTML = '';
+    (d.log || []).slice().reverse().forEach(function (l) { lg.appendChild(mk('li', '', (l.at ? l.at + ': ' : '') + l.event)); });
+    if (!(d.log || []).length) lg.appendChild(mk('li', '', 'Nothing logged yet.'));
+    $('rText').value = ''; txt($('rMsg'), ''); $('rNotify').checked = false;
+    show('vClient');
+  }
+  function openClient(email) {
+    if (DEMO) { renderClient(SAMPLE.detail[email]); return; }
+    show('vLoad');
+    api({ action: 'admin_client', s: getS(), email: email }).then(function (d) {
+      if (d.ok) renderClient(d); else if (d.error === 'signed out') signedOut(); else loadList();
+    }).catch(function () { loadList(); });
+  }
+  $('backBtn').addEventListener('click', loadList);
+  $('refBtn').addEventListener('click', loadList);
+  $('rBtn').addEventListener('click', function () {
+    var t = $('rText').value.trim();
+    if (!t) { txt($('rMsg'), ' Type a reply first.'); return; }
+    if (DEMO) { txt($('rMsg'), ' Sample view, nothing was posted.'); return; }
+    $('rBtn').disabled = true; txt($('rMsg'), ' Posting…');
+    api({ action: 'admin_reply', s: getS(), email: openEmail, text: t, notify: $('rNotify').checked === true }).then(function (d) {
+      $('rBtn').disabled = false;
+      if (d.ok) { $('rText').value = ''; txt($('rMsg'), ' Posted.'); renderChat(d.messages); }
+      else if (d.error === 'signed out') signedOut();
+      else txt($('rMsg'), ' Could not post. Try again.');
+    }).catch(function () { $('rBtn').disabled = false; txt($('rMsg'), ' Could not post. Try again.'); });
+  });
+
+  /* ---------- sign-in ---------- */
+  $('askBtn').addEventListener('click', function () {
+    var e = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { $('askMsg').innerHTML = '<p class="bad">That email address does not look right.</p>'; return; }
+    $('askBtn').disabled = true; $('askMsg').innerHTML = '<p class="note">Sending…</p>';
+    api({ action: 'request', email: e }).then(function (d) {
+      $('askBtn').disabled = false; $('askMsg').innerHTML = '';
+      if (d.ok) show('vSent');
+      else $('askMsg').innerHTML = '<p class="bad">' + (d.error === 'busy' ? 'Too many requests right now. Try again in a little while.' : 'That email address does not look right.') + '</p>';
+    }).catch(function () { $('askBtn').disabled = false; $('askMsg').innerHTML = '<p class="bad">Could not send that just now. Try again in a minute.</p>'; });
+  });
+  $('email').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('askBtn').click(); });
+  $('again').addEventListener('click', function (ev) { ev.preventDefault(); show('vAsk'); });
+  $('badBtn').addEventListener('click', function () { show('vAsk'); });
+  $('outBtn').addEventListener('click', function () {
+    if (DEMO) { location.href = '/admin'; return; }
+    var s = getS(); setS('');
+    if (s) api({ action: 'signout', s: s }).catch(function () {});
+    show('vAsk');
+  });
+
+  /* ---------- start ---------- */
+  var q = '';
+  try { q = new URLSearchParams(location.search).get('demo') || ''; } catch (e) {}
+  if (q === '1') {
+    DEMO = true;
+    $('demoBar').classList.remove('hide');
+    txt($('outBtn'), 'Leave sample');
+    $('listNote').textContent = 'Sample view. In the real admin view, clients come from the Clients tab of the Bridgehead Clients Sheet.';
+    $('seeClient').classList.remove('hide');
+    loadList();
+    return;
+  }
+  var t = '';
+  var h = location.hash || '';
+  if (h.indexOf('#t=') === 0) { try { t = decodeURIComponent(h.slice(3)); } catch (e) {} }
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (!PORTAL_ENDPOINT || !window.fetch) { show('vOff'); return; }
+  if (t) {
+    show('vLoad');
+    api({ action: 'verify', t: t }).then(function (d) {
+      if (d.ok && d.s && d.admin) { setS(d.s); loadList(); } else show('vBad');
+    }).catch(function () { show('vBad'); });
+    return;
+  }
+  if (getS()) loadList(); else show('vAsk');
+})();
+</script>
+</body>
+</html>
