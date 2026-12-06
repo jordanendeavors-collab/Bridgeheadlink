@@ -77,6 +77,16 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 .msg .bad{color:var(--bad)}
 .ok h2{color:var(--good)}
 .hide{display:none}
+.founder{border-left:4px solid var(--accent)}
+.founder .eyebrow{margin-bottom:4px}
+.founder p{margin:0 0 12px}
+.founder .sig{margin:0;font-size:15px;color:var(--mute)}
+.founder details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.founder summary{cursor:pointer;font-weight:700;color:var(--link);list-style-position:inside}
+.founder summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.founder h3{font-size:18px;margin:16px 0 6px}
+.founder ul{margin:0;padding-left:20px}
+.founder li{margin:0 0 6px}
 @media (max-width:480px){.hero h1{font-size:26px}}
 </style>
 </head>
@@ -111,6 +121,40 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
     </ol>
   </section>
 
+  <section class="card founder" id="founder" aria-labelledby="fh">
+    <p class="eyebrow">Founder</p>
+    <h2 id="fh" style="font-size:22px">Who you'll be talking to</h2>
+    <p>I started in Army network operations, keeping phones and internet running for tens of thousands of people overseas. Since then I've spent more than 20 years running field operations for service companies across the western U.S.: phone and network systems, security and AV installs, and the crews that do the work.</p>
+    <p>Along the way I built the scheduling, tracking and training systems those businesses ran on. Now I build websites, Google Workspace automations and AI-assisted tools for local businesses, and I lay out every option in plain English before you spend a dollar.</p>
+    <p class="sig">Founder, Bridgehead · U.S. Army veteran</p>
+    <details>
+      <summary>More about the founder</summary>
+      <h3>Track record</h3>
+      <ul>
+        <li>Executive and owner roles in several service companies, with full responsibility for operations and the bottom line.</li>
+        <li>Rebuilt dozens of small service businesses from the inside: their numbers, sales process, field standards and weekly tracking. Many roughly quadrupled their monthly jobs within a year.</li>
+        <li>Opened offices and launched new markets across the western U.S. with a repeatable launch plan.</li>
+        <li>Built technician training from scratch: hands-on labs, certification steps, onboarding and train-the-trainer.</li>
+        <li>Built the weekly trackers owners actually use: jobs, payroll, cost per job and profit.</li>
+        <li>Prepared winning government bid packages, including the compliance paperwork.</li>
+      </ul>
+      <h3>What that means for your business</h3>
+      <ul>
+        <li><b>Phones:</b> a background in carrier telecom, from switching systems to cellular, so the advice on your phone setup and bill is grounded.</li>
+        <li><b>Website:</b> builds and runs live, phone-friendly sites with automatic health checks.</li>
+        <li><b>Software and records:</b> builds Google Sheets systems of record, request forms, automatic email alerts and weekly reports.</li>
+      </ul>
+      <h3>Training and credentials</h3>
+      <ul>
+        <li>U.S. Army veteran, two tours</li>
+        <li>B.S. in Electrical and Electronics Engineering, in progress (expected 2028)</li>
+        <li>MIT xPRO certificate, Designing and Building AI Products and Services</li>
+        <li>NICET Level I</li>
+        <li>Low-voltage certifications, residential and commercial; NFPA training</li>
+      </ul>
+    </details>
+  </section>
+
   <section class="card" id="consult" aria-labelledby="ch" tabindex="-1">
     <h2 id="ch" style="font-size:22px">Request a free consult</h2>
     <div id="cWait"><p class="note">Loading the request form…</p></div>
@@ -136,7 +180,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 </main>
 
 <footer>
-  <nav><span>Bridgehead</span><a href="/portal">Client sign-in</a><a href="/privacy">Privacy notice</a><a href="/terms">Terms</a><a id="footMail" href="#">Email us</a></nav>
+  <nav><span>Bridgehead</span><a href="#founder">Founder</a><a href="/portal">Client sign-in</a><a href="/privacy">Privacy notice</a><a href="/terms">Terms</a><a id="footMail" href="#">Email us</a></nav>
   <div id="disc"></div>
 </footer>
 
