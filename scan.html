@@ -456,7 +456,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
       return chain;
     }).then(function () {
       $('ocrText').value = out.join('\n\n'); $('ocrOut').classList.remove('hide'); $('ocrBar').style.width = '100%'; txt($('ocrMsg'), 'Done. The words stay locked with your pages.'); ocrDone = true; suggestTools($('ocrText').value);
-    }).catch(function () { txt($('ocrMsg'), 'The reader could not start on this phone. You can still send the pages.'); })
+    }).catch(function () { txt($('ocrMsg'), 'The reader could not start on this phone. You can type the main words below, or just send the pages.'); $('ocrOut').classList.remove('hide'); ocrDone = true; })
       .then(function () { b.disabled = pages.length === 0; });
   });
   $('ocrText').addEventListener('change', function () { suggestTools(this.value); });
