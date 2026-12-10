@@ -83,7 +83,8 @@ footer{max-width:860px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:
 
   <!-- unlock -->
   <section class="card hide" id="vUnlock">
-    <h1>Unlock your scan key</h1>
+    <h1>Bridgehead Login</h1>
+    <p>Unlock your scan key.</p>
     <p class="note">Key check <span class="chip" id="fpLock"></span></p>
     <label for="ulPw">Passphrase</label><input type="password" id="ulPw" autocomplete="current-password">
     <div class="btns" style="margin-top:12px"><button class="btn p" type="button" id="ulBtn">Unlock</button></div>
@@ -146,7 +147,9 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
   function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   var RSA = { name: 'RSA-OAEP', hash: 'SHA-256' };
   function fingerprint(jwk) { return crypto.subtle.digest('SHA-256', enc.encode(jwk.n + '.' + jwk.e)).then(function (h) { return b64(h).replace(/[^A-Za-z0-9]/g, '').slice(0, 16); }); }
-  function passKey(pw, salt, iter) {
+  // Bridgehead Login: locks the owner's private scan key with a passphrase.
+  // Written fresh from the standard Web Crypto API (PBKDF2-SHA256 600,000 rounds into AES-256-GCM).
+  function bhLoginKey(pw, salt, iter) {
     return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
       return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); });
   }
@@ -170,7 +173,7 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
       .then(function (k) { kp = k; return crypto.subtle.exportKey('jwk', kp.publicKey); })
       .then(function (j) { pubJwk = { kty: j.kty, n: j.n, e: j.e, alg: 'RSA-OAEP-256', ext: true, key_ops: ['wrapKey'] }; return fingerprint(pubJwk); })
       .then(function (f) { kid = f; return crypto.subtle.exportKey('pkcs8', kp.privateKey); })
-      .then(function (pk) { return passKey(a, salt, ITER).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: enc.encode('bridgehead-scan-key|' + kid) }, k, pk); }); })
+      .then(function (pk) { return bhLoginKey(a, salt, ITER).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: enc.encode('bridgehead-scan-key|' + kid) }, k, pk); }); })
       .then(function (ct) {
         stored = { v: 1, kid: kid, made: new Date().toISOString(), pub: pubJwk, kdf: { alg: 'PBKDF2-SHA256', iter: ITER, salt: b64(salt) }, iv: b64(iv), priv: b64(ct) };
         lsSet(KEY_STORE, JSON.stringify(stored)); backup();
@@ -194,7 +197,7 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
   function startUnlock() { readStored(); if (!stored) { show('vMake'); return; } kid = stored.kid; txt($('fpLock'), kid); show('vUnlock'); setTimeout(function () { try { $('ulPw').focus(); } catch (e) {} }, 50); }
   function doUnlock() {
     var pw = $('ulPw').value; if (!pw) return; $('ulBtn').disabled = true; txt($('ulMsg'), 'Unlocking…');
-    passKey(pw, unb64(stored.kdf.salt), stored.kdf.iter)
+    bhLoginKey(pw, unb64(stored.kdf.salt), stored.kdf.iter)
       .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(stored.iv), additionalData: enc.encode('bridgehead-scan-key|' + stored.kid) }, k, unb64(stored.priv)); })
       .then(function (pk) { return crypto.subtle.importKey('pkcs8', pk, RSA, false, ['unwrapKey']); })
       .then(function (k) { priv = k; $('ulPw').value = ''; txt($('ulMsg'), ''); txt($('fpIn'), 'Key ' + kid); openInbox(); })
