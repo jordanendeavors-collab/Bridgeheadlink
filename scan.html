@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bridgehead · Scan</title>
+<meta name="theme-color" content="#004C54">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--accent:#B6D63C;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--accent:#B6D63C;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+h1,h2,h3{font-family:Cambria,Caladea,Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .4em}
+h1{font-size:26px}h2{font-size:21px}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--brand);color:#fff;border-bottom:4px solid var(--accent)}
+.top .in{max-width:760px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0}
+.mark b{display:block;font:700 20px/1.1 Cambria,Caladea,Georgia,serif}
+.mark small{display:block;color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tt{flex:none;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.note{font-size:15px;color:var(--mute)}
+footer{max-width:760px;margin:0 auto;padding-block:8px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:14px;color:var(--mute)}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.btn.big{width:100%;font-size:18px;padding:14px 18px;text-align:center}
+.btn.sm{padding:7px 12px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns .btn{flex:1 1 140px;text-align:center}
+label{display:block;font-size:15px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+.bad{color:var(--bad)}.good{color:var(--good)}.hide{display:none!important}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--ink)}
+.warn{border-left:4px solid var(--accent);padding:10px 12px;background:var(--chip);border-radius:8px;font-size:15px}
+.demo{background:var(--accent);color:#061a1d;text-align:center;font-weight:700;font-size:14px;padding:6px 16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:12px 8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btnInk)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.pg{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--chip);cursor:pointer;padding:0;font:inherit;color:var(--ink)}
+.pg img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff}
+.pg span{display:block;font-size:13px;font-weight:700;padding:4px 6px;text-align:left}
+.stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;background:#111;border-radius:10px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto}
+.hnd{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--accent);background:#004C5499;touch-action:none}
+.prev{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.sigpad{display:block;width:100%;height:160px;background:#fff;border:1px dashed var(--mute);border-radius:10px;touch-action:none}
+.bar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.tl li:last-child{border:0}
+.tl input{width:22px;height:22px;flex:none}.tl small{color:var(--mute);margin-left:auto;font-size:13px}
+.rows .r{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.rows .r:last-child{border:0}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+input[type=range]{width:100%}
+</style>
+</head>
+<body>
+<div class="demo hide" id="demoBar">Practice mode. Nothing leaves this phone, and the lock key is thrown away when you close the page.</div>
+<header class="top"><div class="in">
+  <a class="mark" href="/" aria-label="Bridgehead home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="8" fill="#B6D63C"/><path d="M6 24h22M9.5 24V12M24.5 24V12M9.5 14.5c3.5 6 11.5 6 15 0" fill="none" stroke="#004C54" stroke-width="2.6" stroke-linecap="round"/></svg><span><small>Scan</small><b>Bridgehead</b></span></a>
+  <button class="tt" id="themeBtn" type="button" aria-label="Switch light or dark">◐ <span id="themeLbl">Dark</span></button>
+</div></header>
+
+<main id="main" tabindex="-1">
+
+  <!-- closed / sign-in states -->
+  <section class="card hide" id="vOff">
+    <h1>Scanning isn’t open yet</h1>
+    <p>Wayne will tell you when it is. Until then, email <a id="offMail" href="#">Bridgehead</a> with any questions.</p>
+    <p class="note">Want to see how it works? <a href="?demo=1">Open practice mode</a>. Nothing leaves your phone there.</p>
+  </section>
+  <section class="card hide" id="vSign">
+    <h1>Sign in first</h1>
+    <p>Scans go to your private Bridgehead page, so sign in there, then come back.</p>
+    <a class="btn p big" href="/portal">Go to my client page</a>
+    <p class="note">Want to try it first? <a href="?demo=1">Open practice mode</a>.</p>
+  </section>
+
+  <div id="vApp" class="hide">
+    <section class="card">
+      <h1>Snap it, lock it, send it</h1>
+      <p id="hello">Take pictures of papers or of the screens you work on. Your phone locks each file before it leaves, and only Wayne can unlock it.</p>
+      <div class="seg" role="group" aria-label="What are you capturing">
+        <button type="button" id="mDoc" aria-pressed="true">📄 Paper document</button>
+        <button type="button" id="mScr" aria-pressed="false">🖥️ Computer screen</button>
+      </div>
+      <p class="note" id="modeTip" style="margin:8px 0 0">Lay the page on a dark table, fill the frame, and hold steady.</p>
+    </section>
+
+    <section class="card">
+      <h2>1 · Add pages</h2>
+      <div class="btns">
+        <label class="btn p" style="margin:0;color:var(--btnInk)">📷 Take a picture<input id="inCam" type="file" accept="image/*" capture="environment" class="hide"></label>
+        <label class="btn" style="margin:0;color:var(--ink)">🖼️ Pick from photos<input id="inPick" type="file" accept="image/*" multiple class="hide"></label>
+      </div>
+      <div class="pages" id="pages"></div>
+      <p class="note" id="pagesNote">No pages yet. Up to 20 pages per send.</p>
+    </section>
+
+    <!-- page editor -->
+    <section class="card hide" id="ed">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0" id="edTitle">Page 1</h2><span class="chip" id="edHint">Drag the corners to the page edges</span></div>
+      <div class="stage" id="stage" style="margin-top:10px"><canvas id="edCv"></canvas></div>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn sm" type="button" id="edAuto">Find edges</button>
+        <button class="btn sm" type="button" id="edFull">Whole photo</button>
+        <button class="btn sm" type="button" id="edRot">Turn ↻</button>
+      </div>
+      <label for="edFilter">Look</label>
+      <select id="edFilter"><option value="color">Color, sharpened</option><option value="gray">Gray</option><option value="bw">Black and white (best for text)</option><option value="none">As taken</option></select>
+      <div class="btns" style="margin-top:12px">
+        <button class="btn p" type="button" id="edApply">Flatten and save page</button>
+        <button class="btn" type="button" id="edDel">Remove page</button>
+      </div>
+      <div id="edOut" class="hide" style="margin-top:12px">
+        <img class="prev" id="edPrev" alt="Flattened page">
+        <div id="sigBox" style="margin-top:12px">
+          <details id="sigDet"><summary style="cursor:pointer;font-weight:700;color:var(--link)">✍️ Add my signature to this page</summary>
+            <p class="note">Sign with your finger. Then tap the page above where it should go. Only add your own signature.</p>
+            <canvas class="sigpad" id="sigPad" width="600" height="200"></canvas>
+            <div class="btns" style="margin-top:8px"><button class="btn sm" type="button" id="sigClear">Clear</button><button class="btn sm" type="button" id="sigOff">Take it off the page</button></div>
+            <label for="sigSize">Signature size</label><input type="range" id="sigSize" min="10" max="60" value="30">
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Read the words (optional)</h2>
+      <p class="note">Your phone reads the text so Wayne can search it. This happens on the phone. The first time takes a minute to set up.</p>
+      <button class="btn" type="button" id="ocrBtn" disabled>Read text on my pages</button>
+      <div id="ocrProg" class="hide" style="margin-top:10px"><div class="bar"><i id="ocrBar"></i></div><p class="note" id="ocrMsg"></p></div>
+      <div id="ocrOut" class="hide"><label for="ocrText">Text found (fix anything that reads wrong)</label><textarea id="ocrText" rows="6"></textarea></div>
+    </section>
+
+    <section class="card" id="toolsCard">
+      <h2>3 · Tools you use</h2>
+      <p class="note">This list helps Wayne see what you run your business on. After your phone reads the text, tools it spots show up here. Tick the ones you really use and add any that are missing.</p>
+      <ul class="tl" id="toolList"></ul>
+      <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="toolAdd" placeholder="Add a tool, like QuickBooks or a phone app"><button class="btn sm" type="button" id="toolAddBtn">Add</button></div>
+    </section>
+
+    <section class="card">
+      <h2>4 · Send it</h2>
+      <label for="label">What is this?</label>
+      <input type="text" id="label" maxlength="120" placeholder="For example: phone bill, point of sale screen">
+      <label for="noteIn">Anything Wayne should know (optional)</label>
+      <textarea id="noteIn" maxlength="2000" rows="3"></textarea>
+      <label for="days">Delete it from Bridgehead after</label>
+      <select id="days"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option></select>
+      <div class="warn" style="margin-top:12px">Your phone locks this file with AES-256 before it uploads. The copy that’s stored can only be opened with Wayne’s private key. Please don’t send full card numbers, Social Security numbers or passwords. Cover them before you snap.</div>
+      <div style="margin-top:12px"><button class="btn p big" type="button" id="sendBtn" disabled>Lock and send</button></div>
+      <p class="note" id="sendMsg" aria-live="polite"></p>
+      <div class="btns" style="margin-top:6px"><button class="btn sm" type="button" id="saveCopy" disabled>Save an unlocked copy to this phone</button><button class="btn sm" type="button" id="startOver">Start over</button></div>
+      <div id="demoOut" class="hide" style="margin-top:12px">
+        <div class="warn">Practice: here’s what got locked. The scrambled file is what Bridgehead would store.</div>
+        <div class="btns" style="margin-top:8px"><button class="btn sm" type="button" id="dlLocked">Download the locked file</button><button class="btn sm" type="button" id="demoOpen">Unlock it the way Wayne would</button></div>
+        <p class="mono" id="demoPeek"></p>
+      </div>
+    </section>
+
+    <section class="card hide" id="mineCard">
+      <h2>What you’ve sent</h2>
+      <p class="note">Only Wayne can open these. You can delete any of them now.</p>
+      <div class="rows" id="mine"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <nav><a href="/portal">My client page</a><a href="/privacy">Privacy notice</a><a href="/terms">Terms</a><a href="?demo=1">Practice mode</a></nav>
+</footer>
+
+<script>
+/* ===== Owner settings: change these lines only ===== */
+var OWNER_EMAIL = 'bridgeheadlink@gmail.com';
+var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';
+var SCAN_OPEN = false;          /* stays false until the privacy notice covers scans. false = page shows "not open yet". */
+var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.com/scan-inbox (the long line starting {"kty":"RSA"). Blank = closed. */
+/* =================================================== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var DEMO = /[?&]demo=1\b/.test(location.search);
+  var MAX_PAGES = 20, MAX_SIDE = 2400, OUT_SIDE = 2000;
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  function txt(el, s) { el.textContent = s == null ? '' : String(s); return el; }
+  function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) txt(e, s); return e; }
+
+  /* ---------- theme ---------- */
+  function cur() { var a = document.documentElement.getAttribute('data-theme'); if (a === 'dark' || a === 'light') return a; try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  function showTheme() { $('themeLbl').textContent = cur() === 'dark' ? 'Light' : 'Dark'; }
+  $('themeBtn').addEventListener('click', function () { var t = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); lsSet('bh_site_theme', t); showTheme(); });
+  showTheme();
+  $('offMail').href = 'mailto:' + OWNER_EMAIL; $('offMail').textContent = OWNER_EMAIL;
+
+  /* ---------- backend ---------- */
+  function api(body) {
+    var ctl = null; try { ctl = new AbortController(); } catch (e) {}
+    var t = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} }, 120000);
+    return fetch(PORTAL_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { clearTimeout(t); return j || {}; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function sess() { return lsGet('bh_portal_s'); }
+
+  /* ---------- crypto (Web Crypto, built into the browser) ---------- */
+  var enc = new TextEncoder();
+  function b64(buf) { var u = new Uint8Array(buf), s = '', i, CH = 0x8000; for (i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  var RSA = { name: 'RSA-OAEP', hash: 'SHA-256' };
+  var pubKey = null, kid = '', demoPriv = null;
+  function fingerprint(jwk) { return crypto.subtle.digest('SHA-256', enc.encode(jwk.n + '.' + jwk.e)).then(function (h) { return b64(h).replace(/[^A-Za-z0-9]/g, '').slice(0, 16); }); }
+  function loadPub(jwk) { return crypto.subtle.importKey('jwk', jwk, RSA, false, ['wrapKey']).then(function (k) { pubKey = k; return fingerprint(jwk); }).then(function (f) { kid = f; }); }
+  function lockBundle(obj) {
+    // fresh AES-256-GCM key for this file, wrapped with Wayne's public RSA-OAEP key
+    var key, iv = crypto.getRandomValues(new Uint8Array(12));
+    var aad = enc.encode('bridgehead-scan-v1|' + kid);
+    return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']).then(function (k) {
+      key = k;
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: aad }, key, enc.encode(JSON.stringify(obj)));
+    }).then(function (ct) {
+      return crypto.subtle.wrapKey('raw', key, pubKey, RSA).then(function (wk) {
+        return JSON.stringify({ v: 1, alg: 'RSA-OAEP-4096-SHA256+AES-256-GCM', kid: kid, wk: b64(wk), iv: b64(iv), ct: b64(ct) });
+      });
+    });
+  }
+  function unlockBundle(str, priv) {
+    var f = JSON.parse(str);
+    return crypto.subtle.unwrapKey('raw', unb64(f.wk), priv, RSA, { name: 'AES-GCM', length: 256 }, false, ['decrypt']).then(function (k) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(f.iv), additionalData: enc.encode('bridgehead-scan-v1|' + f.kid) }, k, unb64(f.ct));
+    }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+
+  /* ---------- state ---------- */
+  var mode = 'doc', pages = [], curIdx = -1, ocrDone = false, tools = [], lastLocked = '', sending = false;
+  function setMode(m) {
+    mode = m; $('mDoc').setAttribute('aria-pressed', m === 'doc'); $('mScr').setAttribute('aria-pressed', m === 'scr');
+    txt($('modeTip'), m === 'doc' ? 'Lay the page on a dark table, fill the frame, and hold steady.' : 'Turn the screen brightness up, stand square to it, and tilt a little to cut glare. Cover any passwords first.');
+    $('sigBox').classList.toggle('hide', m !== 'doc');
+  }
+  $('mDoc').addEventListener('click', function () { setMode('doc'); });
+  $('mScr').addEventListener('click', function () { setMode('scr'); });
+
+  /* ---------- load photos ---------- */
+  function loadFile(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, MAX_SIDE / Math.max(im.naturalWidth, im.naturalHeight));
+        var c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('That file is not a photo this phone can open.')); };
+      im.src = url;
+    });
+  }
+  function addFiles(list) {
+    var files = Array.prototype.slice.call(list || []).slice(0, MAX_PAGES - pages.length);
+    if (!files.length) { if (pages.length >= MAX_PAGES) alert('20 pages is the most per send. Send these, then start a new one.'); return; }
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () { return loadFile(f); }).then(function (cv) {
+        var p = { src: cv, quad: findQuad(cv), filter: mode === 'doc' ? 'color' : 'color', out: null, kind: mode, sig: null };
+        pages.push(p);
+        return applyPage(p);
+      }).catch(function (e) { alert(e.message || 'Could not open that photo.'); });
+    });
+    chain.then(function () { ocrDone = false; drawPages(); if (pages.length) openEditor(pages.length - 1); });
+  }
+  $('inCam').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+  $('inPick').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+
+  /* ---------- edge finding: Otsu threshold, biggest bright blob, its four extreme corners ---------- */
+  function findQuad(cv) {
+    var W = cv.width, H = cv.height, s = Math.min(1, 360 / Math.max(W, H)), w = Math.max(8, Math.round(W * s)), h = Math.max(8, Math.round(H * s));
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(cv, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, n = w * h, g = new Uint8Array(n), hist = new Array(256).fill(0), i;
+    for (i = 0; i < n; i++) { g[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000 | 0; hist[g[i]]++; }
+    var sum = 0, sB = 0, wB = 0, best = 0, thr = 128; for (i = 0; i < 256; i++) sum += i * hist[i];
+    for (i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; var wF = n - wB; if (!wF) break; sB += i * hist[i]; var mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; thr = i; } }
+    var lab = new Int32Array(n), bestId = 0, bestN = 0, id = 0, st = new Int32Array(n);
+    for (i = 0; i < n; i++) {
+      if (lab[i] || g[i] <= thr) continue;
+      id++; var top = 0, cnt = 0; st[top++] = i; lab[i] = id;
+      while (top) { var p = st[--top]; cnt++; var px = p % w, py = (p / w) | 0;
+        if (px > 0 && !lab[p - 1] && g[p - 1] > thr) { lab[p - 1] = id; st[top++] = p - 1; }
+        if (px < w - 1 && !lab[p + 1] && g[p + 1] > thr) { lab[p + 1] = id; st[top++] = p + 1; }
+        if (py > 0 && !lab[p - w] && g[p - w] > thr) { lab[p - w] = id; st[top++] = p - w; }
+        if (py < h - 1 && !lab[p + w] && g[p + w] > thr) { lab[p + w] = id; st[top++] = p + w; } }
+      if (cnt > bestN) { bestN = cnt; bestId = id; }
+    }
+    var frac = bestN / n;
+    if (frac < 0.08 || frac > 0.97) return fullQuad(cv, 0.03);
+    var tl = [0, 0, 1e9], tr = [0, 0, -1e9], br = [0, 0, -1e9], bl = [0, 0, 1e9];
+    for (i = 0; i < n; i++) { if (lab[i] !== bestId) continue; var X = i % w, Y = (i / w) | 0, a = X + Y, b = X - Y;
+      if (a < tl[2]) tl = [X, Y, a]; if (a > br[2]) br = [X, Y, a]; if (b > tr[2]) tr = [X, Y, b]; if (b < bl[2]) bl = [X, Y, b]; }
+    var k = 1 / s; return [[tl[0] * k, tl[1] * k], [tr[0] * k, tr[1] * k], [br[0] * k, br[1] * k], [bl[0] * k, bl[1] * k]];
+  }
+  function fullQuad(cv, inset) { var a = cv.width * (inset || 0), b = cv.height * (inset || 0); return [[a, b], [cv.width - a, b], [cv.width - a, cv.height - b], [a, cv.height - b]]; }
+
+  /* ---------- flatten: homography from output rectangle to the photo's four corners ---------- */
+  function solve(A, bv) { var n = bv.length, M = A.map(function (r, i) { return r.concat([bv[i]]); }), i, j, k;
+    for (i = 0; i < n; i++) { var mx = i; for (j = i + 1; j < n; j++) if (Math.abs(M[j][i]) > Math.abs(M[mx][i])) mx = j; var t = M[i]; M[i] = M[mx]; M[mx] = t;
+      if (Math.abs(M[i][i]) < 1e-12) return null;
+      for (j = i + 1; j < n; j++) { var f = M[j][i] / M[i][i]; for (k = i; k <= n; k++) M[j][k] -= f * M[i][k]; } }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; } return x; }
+  function homography(from, to) { var A = [], bv = [], i; for (i = 0; i < 4; i++) { var x = from[i][0], y = from[i][1], u = to[i][0], v = to[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); bv.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); bv.push(v); }
+    var h = solve(A, bv); return h ? h.concat([1]) : null; }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function warp(src, q) {
+    var ow = Math.max(dist(q[0], q[1]), dist(q[3], q[2])), oh = Math.max(dist(q[0], q[3]), dist(q[1], q[2]));
+    var sc = Math.min(1, OUT_SIDE / Math.max(ow, oh)); ow = Math.max(16, Math.round(ow * sc)); oh = Math.max(16, Math.round(oh * sc));
+    var H = homography([[0, 0], [ow, 0], [ow, oh], [0, oh]], q); var out = document.createElement('canvas'); out.width = ow; out.height = oh;
+    if (!H) { out.getContext('2d').drawImage(src, 0, 0, ow, oh); return out; }
+    var sw = src.width, sh = src.height, sd = src.getContext('2d').getImageData(0, 0, sw, sh).data;
+    var ox = out.getContext('2d'), od = ox.createImageData(ow, oh), o = od.data, y, x;
+    for (y = 0; y < oh; y++) { for (x = 0; x < ow; x++) {
+      var dz = H[6] * x + H[7] * y + H[8], fx = (H[0] * x + H[1] * y + H[2]) / dz, fy = (H[3] * x + H[4] * y + H[5]) / dz;
+      var x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, oi = (y * ow + x) * 4;
+      if (x0 < 0 || y0 < 0 || x0 >= sw - 1 || y0 >= sh - 1) { o[oi] = o[oi + 1] = o[oi + 2] = 255; o[oi + 3] = 255; continue; }
+      var i00 = (y0 * sw + x0) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4;
+      for (var c = 0; c < 3; c++) o[oi + c] = (sd[i00 + c] * (1 - ax) + sd[i10 + c] * ax) * (1 - ay) + (sd[i01 + c] * (1 - ax) + sd[i11 + c] * ax) * ay;
+      o[oi + 3] = 255; } }
+    ox.putImageData(od, 0, 0); return out;
+  }
+  function filterCanvas(cv, f) {
+    if (f === 'none') return cv;
+    var w = cv.width, h = cv.height, x = cv.getContext('2d'), id = x.getImageData(0, 0, w, h), d = id.data, n = w * h, i;
+    if (f === 'color') { // stretch contrast per channel, light sharpen by contrast curve
+      var lo = [255, 255, 255], hi = [0, 0, 0], step = Math.max(1, (n / 40000) | 0);
+      for (i = 0; i < n; i += step) for (var c = 0; c < 3; c++) { var v = d[i * 4 + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; }
+      for (i = 0; i < n * 4; i += 4) for (c = 0; c < 3; c++) { var r = hi[c] - lo[c] || 1; d[i + c] = Math.max(0, Math.min(255, (d[i + c] - lo[c]) * 255 / r)); }
+    } else {
+      var g = new Float64Array(n); for (i = 0; i < n; i++) g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+      if (f === 'gray') { for (i = 0; i < n; i++) d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = g[i]; }
+      else { // adaptive threshold with an integral image
+        var I = new Float64Array((w + 1) * (h + 1)), y, xx, R = Math.max(8, Math.round(Math.max(w, h) / 40));
+        for (y = 1; y <= h; y++) { var row = 0; for (xx = 1; xx <= w; xx++) { row += g[(y - 1) * w + xx - 1]; I[y * (w + 1) + xx] = I[(y - 1) * (w + 1) + xx] + row; } }
+        for (y = 0; y < h; y++) for (xx = 0; xx < w; xx++) {
+          var x1 = Math.max(0, xx - R), x2 = Math.min(w, xx + R + 1), y1 = Math.max(0, y - R), y2 = Math.min(h, y + R + 1);
+          var s = I[y2 * (w + 1) + x2] - I[y1 * (w + 1) + x2] - I[y2 * (w + 1) + x1] + I[y1 * (w + 1) + x1], m = s / ((x2 - x1) * (y2 - y1));
+          var v2 = g[y * w + xx] < m - 10 ? 0 : 255, k = (y * w + xx) * 4; d[k] = d[k + 1] = d[k + 2] = v2; }
+      }
+    }
+    x.putImageData(id, 0, 0); return cv;
+  }
+  function rotateCanvas(cv) { var o = document.createElement('canvas'); o.width = cv.height; o.height = cv.width; var x = o.getContext('2d'); x.translate(o.width, 0); x.rotate(Math.PI / 2); x.drawImage(cv, 0, 0); return o; }
+  function applyPage(p) {
+    return new Promise(function (res) { setTimeout(function () {
+      var base = warp(p.src, p.quad); p.flat = filterCanvas(base, p.filter); p.out = composeSig(p); res(p); }, 10); });
+  }
+  function composeSig(p) {
+    if (!p.sig || !p.sig.img) return p.flat;
+    var o = document.createElement('canvas'); o.width = p.flat.width; o.height = p.flat.height; var x = o.getContext('2d'); x.drawImage(p.flat, 0, 0);
+    var sw = o.width * p.sig.w, sh = sw * p.sig.img.height / p.sig.img.width; x.drawImage(p.sig.img, p.sig.x * o.width - sw / 2, p.sig.y * o.height - sh / 2, sw, sh); return o;
+  }
+
+  /* ---------- page list ---------- */
+  function thumb(cv) { var s = Math.min(1, 240 / Math.max(cv.width, cv.height)), c = document.createElement('canvas'); c.width = Math.max(1, cv.width * s | 0); c.height = Math.max(1, cv.height * s | 0); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.7); }
+  function drawPages() {
+    var box = $('pages'); box.innerHTML = '';
+    pages.forEach(function (p, i) { var b = mk('button', 'pg'); b.type = 'button'; var im = mk('img'); im.alt = 'Page ' + (i + 1); im.src = thumb(p.out || p.src); b.appendChild(im);
+      b.appendChild(mk('span', '', 'Page ' + (i + 1) + (p.kind === 'scr' ? ' · screen' : '') + (p.sig ? ' · signed' : ''))); b.addEventListener('click', function () { openEditor(i); }); box.appendChild(b); });
+    txt($('pagesNote'), pages.length ? pages.length + ' page' + (pages.length > 1 ? 's' : '') + '. Tap one to fix its edges or look.' : 'No pages yet. Up to 20 pages per send.');
+    var ready = pages.length > 0 && !sending; $('sendBtn').disabled = !ready; $('saveCopy').disabled = !ready; $('ocrBtn').disabled = !ready;
+  }
+
+  /* ---------- editor ---------- */
+  var drag = -1;
+  function openEditor(i) {
+    curIdx = i; var p = pages[i]; $('ed').classList.remove('hide'); txt($('edTitle'), 'Page ' + (i + 1)); $('edFilter').value = p.filter;
+    drawStage(); showOut(); $('ed').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function drawStage() {
+    var p = pages[curIdx], cv = $('edCv'), s = Math.min(1, 900 / Math.max(p.src.width, p.src.height));
+    cv.width = Math.round(p.src.width * s); cv.height = Math.round(p.src.height * s); var x = cv.getContext('2d'); x.drawImage(p.src, 0, 0, cv.width, cv.height);
+    x.strokeStyle = '#B6D63C'; x.lineWidth = 3; x.fillStyle = 'rgba(182,214,60,.15)'; x.beginPath(); p.quad.forEach(function (q, k) { x[k ? 'lineTo' : 'moveTo'](q[0] * s, q[1] * s); }); x.closePath(); x.fill(); x.stroke();
+    var st = $('stage'); Array.prototype.slice.call(st.querySelectorAll('.hnd')).forEach(function (h) { h.remove(); });
+    p.quad.forEach(function (q, k) { var h = mk('div', 'hnd'); h.dataset.k = k; h.style.left = (q[0] / p.src.width * 100) + '%'; h.style.top = (q[1] / p.src.height * 100) + '%'; h.setAttribute('aria-hidden', 'true'); st.appendChild(h); });
+  }
+  function stagePt(e) { var r = $('edCv').getBoundingClientRect(), p = pages[curIdx]; return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * p.src.width, Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * p.src.height]; }
+  $('stage').addEventListener('pointerdown', function (e) {
+    if (curIdx < 0) return; var pt = stagePt(e), p = pages[curIdx], best = -1, bd = 1e9;
+    p.quad.forEach(function (q, k) { var d = dist(q, pt); if (d < bd) { bd = d; best = k; } }); drag = best; try { $('stage').setPointerCapture(e.pointerId); } catch (x) {}
+    p.quad[drag] = pt; drawStage(); e.preventDefault();
+  });
+  $('stage').addEventListener('pointermove', function (e) { if (drag < 0) return; pages[curIdx].quad[drag] = stagePt(e); drawStage(); e.preventDefault(); });
+  function endDrag() { if (drag < 0) return; drag = -1; markDirty(); }
+  $('stage').addEventListener('pointerup', endDrag); $('stage').addEventListener('pointercancel', endDrag);
+  function markDirty() { txt($('edHint'), 'Tap “Flatten and save page” to update'); }
+  $('edAuto').addEventListener('click', function () { var p = pages[curIdx]; p.quad = findQuad(p.src); drawStage(); markDirty(); });
+  $('edFull').addEventListener('click', function () { var p = pages[curIdx]; p.quad = fullQuad(p.src, 0); drawStage(); markDirty(); });
+  $('edRot').addEventListener('click', function () { var p = pages[curIdx], W = p.src.width; p.src = rotateCanvas(p.src); p.quad = p.quad.map(function (q) { return [p.src.width - q[1], q[0]]; }); /* keep corner order clockwise from top-left */
+    var q = p.quad; p.quad = [q[3], q[0], q[1], q[2]]; void W; drawStage(); markDirty(); });
+  $('edFilter').addEventListener('change', function () { pages[curIdx].filter = this.value; markDirty(); });
+  $('edApply').addEventListener('click', function () { var b = this; b.disabled = true; txt(b, 'Working…'); applyPage(pages[curIdx]).then(function () { b.disabled = false; txt(b, 'Flatten and save page'); txt($('edHint'), 'Saved'); ocrDone = false; showOut(); drawPages(); }); });
+  $('edDel').addEventListener('click', function () { if (!confirm('Remove this page?')) return; pages.splice(curIdx, 1); curIdx = -1; $('ed').classList.add('hide'); ocrDone = false; drawPages(); });
+  function showOut() { var p = pages[curIdx]; if (!p || !p.out) { $('edOut').classList.add('hide'); return; } $('edOut').classList.remove('hide'); $('edPrev').src = p.out.toDataURL('image/jpeg', 0.8); $('sigBox').classList.toggle('hide', p.kind !== 'doc'); }
+
+  /* ---------- signature ---------- */
+  var pad = $('sigPad'), px = pad.getContext('2d'), drawing = false, inked = false;
+  px.lineWidth = 4; px.lineCap = 'round'; px.lineJoin = 'round'; px.strokeStyle = '#0b2a6b';
+  function padPt(e) { var r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height]; }
+  pad.addEventListener('pointerdown', function (e) { drawing = true; inked = true; var p = padPt(e); px.beginPath(); px.moveTo(p[0], p[1]); try { pad.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  pad.addEventListener('pointermove', function (e) { if (!drawing) return; var p = padPt(e); px.lineTo(p[0], p[1]); px.stroke(); e.preventDefault(); });
+  pad.addEventListener('pointerup', function () { drawing = false; }); pad.addEventListener('pointercancel', function () { drawing = false; });
+  $('sigClear').addEventListener('click', function () { px.clearRect(0, 0, pad.width, pad.height); inked = false; });
+  function sigImage() { // crop the ink
+    var d = px.getImageData(0, 0, pad.width, pad.height).data, x0 = pad.width, y0 = pad.height, x1 = 0, y1 = 0, x, y;
+    for (y = 0; y < pad.height; y++) for (x = 0; x < pad.width; x++) if (d[(y * pad.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) return null; var c = document.createElement('canvas'); c.width = x1 - x0 + 8; c.height = y1 - y0 + 8; c.getContext('2d').drawImage(pad, x0 - 4, y0 - 4, c.width, c.height, 0, 0, c.width, c.height); return c;
+  }
+  $('edPrev').addEventListener('click', function (e) {
+    var p = pages[curIdx]; if (!p || p.kind !== 'doc' || !$('sigDet').open) return;
+    if (!inked) { alert('Sign in the box first, then tap where it goes.'); return; }
+    var r = this.getBoundingClientRect(), img = sigImage(); if (!img) return;
+    p.sig = { img: img, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, w: $('sigSize').value / 100 };
+    p.out = composeSig(p); showOut(); drawPages(); ocrDone = false;
+  });
+  $('sigSize').addEventListener('input', function () { var p = pages[curIdx]; if (p && p.sig) { p.sig.w = this.value / 100; p.out = composeSig(p); showOut(); } });
+  $('sigOff').addEventListener('click', function () { var p = pages[curIdx]; if (p) { p.sig = null; p.out = p.flat; showOut(); drawPages(); } });
+
+  /* ---------- text reading (tesseract.js, served from this site) ---------- */
+  var worker = null;
+  function loadScript(src) { return new Promise(function (res, rej) { if (window.Tesseract) return res(); var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error('load')); }; document.head.appendChild(s); }); }
+  function getWorker(onp) {
+    if (worker) return Promise.resolve(worker);
+    return loadScript('/scan-kit/tesseract.min.js').then(function () {
+      return Tesseract.createWorker('eng', 1, { workerPath: '/scan-kit/worker.min.js', corePath: '/scan-kit/core', langPath: '/scan-kit/lang', workerBlobURL: false, gzip: true, cacheMethod: 'none', logger: onp });
+    }).then(function (w) { worker = w; return w; });
+  }
+  function ocrCanvas(cv) { var s = Math.min(1, 1800 / Math.max(cv.width, cv.height)); if (s >= 1) return cv; var c = document.createElement('canvas'); c.width = cv.width * s | 0; c.height = cv.height * s | 0; c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return c; }
+  $('ocrBtn').addEventListener('click', function () {
+    var b = this; b.disabled = true; $('ocrProg').classList.remove('hide'); var cur = 0, total = pages.length, out = [];
+    function prog(m) { if (m && typeof m.progress === 'number') { var base = m.status === 'recognizing text' ? (cur + m.progress) / total : m.progress * 0.15; $('ocrBar').style.width = Math.round(base * 100) + '%'; txt($('ocrMsg'), m.status === 'recognizing text' ? 'Reading page ' + (cur + 1) + ' of ' + total + '…' : 'Setting up the reader…'); } }
+    getWorker(prog).then(function (w) {
+      var chain = Promise.resolve();
+      pages.forEach(function (p, i) { chain = chain.then(function () { cur = i; return w.recognize(ocrCanvas(p.out)); }).then(function (r) { out.push('--- Page ' + (i + 1) + ' ---\n' + ((r && r.data && r.data.text) || '').trim()); }); });
+      return chain;
+    }).then(function () {
+      $('ocrText').value = out.join('\n\n'); $('ocrOut').classList.remove('hide'); $('ocrBar').style.width = '100%'; txt($('ocrMsg'), 'Done. The words stay locked with your pages.'); ocrDone = true; suggestTools($('ocrText').value);
+    }).catch(function () { txt($('ocrMsg'), 'The reader could not start on this phone. You can still send the pages.'); })
+      .then(function () { b.disabled = pages.length === 0; });
+  });
+  $('ocrText').addEventListener('change', function () { suggestTools(this.value); });
+
+  /* ---------- tools list ---------- */
+  var TOOLS = [
+    ['QuickBooks','Accounting','quickbooks|intuit'],['Xero','Accounting','xero'],['FreshBooks','Accounting','freshbooks'],['Wave','Accounting','waveapps|wave accounting'],['Sage','Accounting','sage 50|sage intacct|sage accounting'],['Zoho Books','Accounting','zoho books'],
+    ['Excel','Spreadsheets','excel|\\.xlsx'],['Google Sheets','Spreadsheets','google sheets|sheets\\.google'],['Airtable','Spreadsheets','airtable'],['Smartsheet','Spreadsheets','smartsheet'],
+    ['Gmail','Email','gmail'],['Outlook','Email','outlook'],['Yahoo Mail','Email','yahoo mail'],['Microsoft 365','Office','microsoft 365|office 365|office\\.com'],['Google Workspace','Office','google workspace|g suite'],['Word','Office','microsoft word|\\.docx'],['Google Docs','Office','google docs|docs\\.google'],['Adobe Acrobat','Office','acrobat|adobe reader'],
+    ['Google Drive','Files','google drive|drive\\.google'],['OneDrive','Files','onedrive'],['Dropbox','Files','dropbox'],['Box','Files','box\\.com'],['SharePoint','Files','sharepoint'],['iCloud','Files','icloud'],
+    ['Square','Payments','squareup|square pos|square dashboard|\\bsquare\\b'],['Clover','Payments','clover'],['Toast','Payments','toasttab|toast pos'],['Stripe','Payments','stripe'],['PayPal','Payments','paypal'],['Venmo','Payments','venmo'],['Zelle','Payments','zelle'],['Shopify','Payments','shopify'],['Lightspeed','Payments','lightspeed'],['SpotOn','Payments','spoton'],
+    ['Salesforce','CRM','salesforce'],['HubSpot','CRM','hubspot'],['Zoho CRM','CRM','zoho crm'],['Pipedrive','CRM','pipedrive'],['Monday.com','Projects','monday\\.com'],['Asana','Projects','asana'],['Trello','Projects','trello'],['ClickUp','Projects','clickup'],['Notion','Projects','notion'],['Jobber','Field service','jobber'],['Housecall Pro','Field service','housecall'],['ServiceTitan','Field service','servicetitan'],['Workiz','Field service','workiz'],['FieldEdge','Field service','fieldedge'],
+    ['Calendly','Scheduling','calendly'],['Acuity','Scheduling','acuity'],['Google Calendar','Scheduling','google calendar|calendar\\.google'],['Booksy','Scheduling','booksy'],['Vagaro','Scheduling','vagaro'],['Mindbody','Scheduling','mindbody'],['OpenTable','Scheduling','opentable'],
+    ['RingCentral','Phones','ringcentral'],['Grasshopper','Phones','grasshopper'],['Google Voice','Phones','google voice'],['Dialpad','Phones','dialpad'],['Nextiva','Phones','nextiva'],['Vonage','Phones','vonage'],['8x8','Phones','8x8'],['OpenPhone','Phones','openphone|quo\\.com'],['Ooma','Phones','ooma'],['Zoom','Meetings','zoom'],['Microsoft Teams','Meetings','microsoft teams|\\bteams\\b'],['Google Meet','Meetings','google meet|meet\\.google'],['Slack','Chat','slack'],['WhatsApp','Chat','whatsapp'],
+    ['WordPress','Website','wordpress|wp-admin'],['Wix','Website','wix'],['Squarespace','Website','squarespace'],['GoDaddy','Website','godaddy'],['Weebly','Website','weebly'],['Webflow','Website','webflow'],['Google Business Profile','Website','google business|business\\.google'],['Yelp','Reviews','yelp'],['Facebook','Social','facebook'],['Instagram','Social','instagram'],['LinkedIn','Social','linkedin'],['TikTok','Social','tiktok'],['Nextdoor','Social','nextdoor'],
+    ['Mailchimp','Marketing','mailchimp'],['Constant Contact','Marketing','constant contact'],['Canva','Marketing','canva'],['Google Ads','Marketing','google ads|adwords'],
+    ['Gusto','Payroll','gusto'],['ADP','Payroll','\\badp\\b'],['Paychex','Payroll','paychex'],['QuickBooks Payroll','Payroll','quickbooks payroll'],['Homebase','Payroll','homebase'],['When I Work','Payroll','when i work'],['Deputy','Payroll','deputy'],['TSheets','Payroll','tsheets|quickbooks time'],
+    ['DocuSign','Signing','docusign'],['Adobe Sign','Signing','adobe sign'],['Dropbox Sign','Signing','hellosign|dropbox sign'],['PandaDoc','Signing','pandadoc'],
+    ['LastPass','Security','lastpass'],['1Password','Security','1password'],['Bitwarden','Security','bitwarden'],['Norton','Security','norton'],['McAfee','Security','mcafee'],['Windows Defender','Security','defender'],['Ring','Security','\\bring\\b'],
+    ['Chrome','Browser','chrome'],['Edge','Browser','microsoft edge'],['Safari','Browser','safari'],['Windows','Computer','windows 10|windows 11|\\bwindows\\b'],['macOS','Computer','macos|mac os'],
+    ['MLS','Real estate','\\bmls\\b|flexmls|matrix'],['Zillow','Real estate','zillow'],['Realtor.com','Real estate','realtor\\.com'],['Airbnb','Rentals','airbnb'],['VRBO','Rentals','vrbo'],['AppFolio','Rentals','appfolio'],['Buildium','Rentals','buildium'],['Hostaway','Rentals','hostaway'],['Guesty','Rentals','guesty'],
+    ['Amazon Seller','Retail','seller central|amazon seller'],['Etsy','Retail','etsy'],['eBay','Retail','ebay'],['UPS','Shipping','\\bups\\b'],['FedEx','Shipping','fedex'],['ShipStation','Shipping','shipstation'],
+    ['Bank portal','Banking','online banking|chase|wells fargo|bank of america|credit union|amex|american express']
+  ];
+  function suggestTools(text) {
+    var t = ' ' + String(text || '').toLowerCase() + ' ';
+    TOOLS.forEach(function (r) { var re; try { re = new RegExp(r[2]); } catch (e) { return; } if (re.test(t) && !tools.some(function (x) { return x.n === r[0]; })) tools.push({ n: r[0], c: r[1], on: false, how: 'seen' }); });
+    drawTools();
+  }
+  function drawTools() {
+    var ul = $('toolList'); ul.innerHTML = '';
+    if (!tools.length) { ul.appendChild(mk('li', 'note', 'Nothing yet. Snap a screen and read its text, or add tools by hand.')); return; }
+    tools.forEach(function (t, i) { var li = mk('li'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = t.on; cb.id = 'tl' + i; cb.addEventListener('change', function () { t.on = this.checked; });
+      var lb = mk('label', '', t.n); lb.htmlFor = 'tl' + i; lb.style.margin = '0'; lb.style.color = 'var(--ink)'; lb.style.fontWeight = '700';
+      li.appendChild(cb); li.appendChild(lb); li.appendChild(mk('small', '', t.c + (t.how === 'seen' ? ' · spotted in your pictures' : ' · you added'))); ul.appendChild(li); });
+  }
+  $('toolAddBtn').addEventListener('click', function () { var v = $('toolAdd').value.trim().slice(0, 60); if (!v) return; var hit = TOOLS.filter(function (r) { return r[0].toLowerCase() === v.toLowerCase(); })[0];
+    tools.push({ n: hit ? hit[0] : v, c: hit ? hit[1] : 'Other', on: true, how: 'added' }); $('toolAdd').value = ''; drawTools(); });
+  drawTools();
+
+  /* ---------- PDF (pages as JPEG, built here, no library) ---------- */
+  function canvasJpeg(cv) { return new Promise(function (res) { cv.toBlob(function (b) { b.arrayBuffer().then(function (a) { res(new Uint8Array(a)); }); }, 'image/jpeg', 0.82); }); }
+  function makePdf(jpegs) { // jpegs: [{w,h,bytes}]
+    var parts = [], len = 0, offs = [];
+    function add(x) { var u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; }
+    var n = jpegs.length, kids = [], obj = 3;
+    jpegs.forEach(function () { kids.push(obj + ' 0 R'); obj += 3; });
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    offs[1] = len; add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs[2] = len; add('2 0 obj\n<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+    obj = 3;
+    jpegs.forEach(function (j) {
+      var pw = 612, ph = Math.round(612 * j.h / j.w); if (ph > 1008) { ph = 1008; pw = Math.round(1008 * j.w / j.h); }
+      var cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+      offs[obj] = len; add(obj + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + (obj + 2) + ' 0 R >> >> /Contents ' + (obj + 1) + ' 0 R >>\nendobj\n');
+      offs[obj + 1] = len; add((obj + 1) + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+      offs[obj + 2] = len; add((obj + 2) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + j.w + ' /Height ' + j.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.bytes.length + ' >>\nstream\n'); add(j.bytes); add('\nendstream\nendobj\n');
+      obj += 3;
+    });
+    var xref = len, total = obj; add('xref\n0 ' + total + '\n0000000000 65535 f \n');
+    for (var i = 1; i < total; i++) add(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+    add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    var out = new Uint8Array(len), p = 0; parts.forEach(function (u) { out.set(u, p); p += u.length; }); return out;
+  }
+  function pageJpegs() { return Promise.all(pages.map(function (p) { return canvasJpeg(p.out).then(function (b) { return { w: p.out.width, h: p.out.height, bytes: b }; }); })); }
+  function download(bytes, name, type) { var u = URL.createObjectURL(new Blob([bytes], { type: type })), a = mk('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000); }
+  function fileName(ext) { var l = ($('label').value || 'Bridgehead scan').replace(/[^\w \-]+/g, '').trim().slice(0, 60) || 'Bridgehead scan'; return l + ' ' + new Date().toISOString().slice(0, 10) + ext; }
+  $('saveCopy').addEventListener('click', function () { pageJpegs().then(function (j) { download(makePdf(j), fileName('.pdf'), 'application/pdf'); }); });
+
+  /* ---------- lock and send ---------- */
+  $('sendBtn').addEventListener('click', function () {
+    if (!pages.length || sending) return;
+    if (!$('label').value.trim()) { $('label').focus(); txt($('sendMsg'), 'Give it a short name first, like “phone bill”.'); return; }
+    sending = true; drawPages(); var b = this; txt(b, 'Locking…');
+    pageJpegs().then(function (j) {
+      var bundle = { v: 1, label: $('label').value.trim().slice(0, 120), note: $('noteIn').value.trim().slice(0, 2000), kind: pages.some(function (p) { return p.kind === 'scr'; }) ? (pages.every(function (p) { return p.kind === 'scr'; }) ? 'screen' : 'mixed') : 'document',
+        created: new Date().toISOString(), pages: j.map(function (x, i) { return { w: x.w, h: x.h, kind: pages[i].kind, signed: !!pages[i].sig, jpg: b64(x.bytes) }; }),
+        text: ocrDone ? $('ocrText').value.slice(0, 200000) : '', tools: tools.map(function (t) { return { name: t.n, type: t.c, how: t.how, confirmed: !!t.on }; }) };
+      return lockBundle(bundle).then(function (locked) { lastLocked = locked; return { locked: locked, bundle: bundle }; });
+    }).then(function (r) {
+      if (DEMO) { txt($('sendMsg'), 'Locked on this phone (' + Math.round(r.locked.length / 1024) + ' KB). Practice mode, so nothing was sent.'); $('demoOut').classList.remove('hide'); txt($('demoPeek'), r.locked.slice(0, 260) + '…'); return; }
+      txt(b, 'Sending…');
+      if (r.locked.length > 15 * 1024 * 1024) throw new Error('big');
+      return api({ action: 'scan_put', s: sess(), kind: r.bundle.kind, pages: r.bundle.pages.length, days: Number($('days').value), data: r.locked }).then(function (d) {
+        if (d.ok) { txt($('sendMsg'), 'Sent and locked. Only Wayne can open it. Bridgehead deletes it on ' + (d.deleteAfter || 'the date you picked') + '.'); resetAll(true); loadMine(); }
+        else if (d.error === 'signed out') { show('vSign'); }
+        else txt($('sendMsg'), d.error === 'busy' ? 'Lots of uploads this hour. Try again later.' : d.error === 'too big' ? 'That is too big for one send. Send fewer pages at a time.' : 'Could not send. Try again.');
+      });
+    }).catch(function (e) { txt($('sendMsg'), e && e.message === 'big' ? 'That is too big for one send. Send fewer pages at a time.' : 'Could not lock or send. Check your signal and try again.'); })
+      .then(function () { sending = false; txt(b, 'Lock and send'); drawPages(); });
+  });
+  $('dlLocked').addEventListener('click', function () { if (lastLocked) download(enc.encode(lastLocked), fileName('.bhscan'), 'application/json'); });
+  $('demoOpen').addEventListener('click', function () {
+    if (!lastLocked || !demoPriv) return;
+    unlockBundle(lastLocked, demoPriv).then(function (o) { txt($('demoPeek'), 'Unlocked: “' + o.label + '”, ' + o.pages.length + ' page(s), ' + (o.text ? o.text.length + ' characters of text, ' : '') + o.tools.length + ' tool(s). In real use only Wayne’s key, kept on his device, can do this.'); })
+      .catch(function () { txt($('demoPeek'), 'Could not unlock.'); });
+  });
+  function resetAll(keepMsg) { pages = []; tools = []; curIdx = -1; ocrDone = false; $('ed').classList.add('hide'); $('ocrOut').classList.add('hide'); $('ocrProg').classList.add('hide'); $('ocrText').value = ''; $('label').value = ''; $('noteIn').value = ''; if (!keepMsg) txt($('sendMsg'), ''); drawTools(); drawPages(); }
+  $('startOver').addEventListener('click', function () { if (pages.length && !confirm('Clear these pages?')) return; resetAll(false); $('demoOut').classList.add('hide'); });
+
+  /* ---------- your uploads ---------- */
+  function loadMine() {
+    if (DEMO) return;
+    api({ action: 'scan_mine', s: sess() }).then(function (d) {
+      if (!d.ok) return; var box = $('mine'); box.innerHTML = ''; $('mineCard').classList.toggle('hide', !(d.scans || []).length);
+      (d.scans || []).forEach(function (r) { var row = mk('div', 'r'); row.appendChild(mk('span', '', r.uploaded + ' · ' + r.pages + ' page' + (r.pages == 1 ? '' : 's') + ' · ' + r.kind + ' · deletes ' + r.deleteAfter));
+        var del = mk('button', 'btn sm', 'Delete now'); del.type = 'button'; del.addEventListener('click', function () { if (!confirm('Delete this upload from Bridgehead now?')) return; del.disabled = true;
+          api({ action: 'scan_delete', s: sess(), id: r.id }).then(function () { loadMine(); }).catch(function () { del.disabled = false; }); }); row.appendChild(del); box.appendChild(row); });
+    }).catch(function () {});
+  }
+
+  /* ---------- start ---------- */
+  var VIEWS = ['vOff', 'vSign', 'vApp'];
+  function show(id) { VIEWS.forEach(function (v) { $(v).classList.toggle('hide', v !== id); }); }
+  setMode('doc'); drawPages();
+  if (!(window.crypto && crypto.subtle)) { show('vOff'); txt(document.querySelector('#vOff p'), 'This browser can’t lock files. Open the page in Safari or Chrome over https.'); return; }
+  if (DEMO) {
+    $('demoBar').classList.remove('hide'); show('vApp'); txt($('sendBtn'), 'Lock (practice)');
+    crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['wrapKey', 'unwrapKey']).then(function (kp) {
+      demoPriv = kp.privateKey; return crypto.subtle.exportKey('jwk', kp.publicKey); }).then(loadPub);
+    return;
+  }
+  var jwk = null; try { jwk = SCAN_PUBLIC_KEY ? JSON.parse(SCAN_PUBLIC_KEY) : null; } catch (e) { jwk = null; }
+  if (!SCAN_OPEN || !jwk || !PORTAL_ENDPOINT) { show('vOff'); return; }
+  loadPub(jwk).then(function () {
+    if (!sess()) { show('vSign'); return; }
+    return api({ action: 'me', s: sess() }).then(function (d) {
+      if (!d.ok) { show('vSign'); return; }
+      show('vApp'); if (d.name) txt($('hello'), 'Hi ' + String(d.name).split(' ')[0] + '. Take pictures of papers or of the screens you work on. Your phone locks each file before it leaves, and only Wayne can unlock it.');
+      loadMine();
+    });
+  }).catch(function () { show('vSign'); });
+})();
+</script>
+</body>
+</html>

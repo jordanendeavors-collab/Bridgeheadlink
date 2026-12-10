@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bridgehead · Scan inbox</title>
+<meta name="theme-color" content="#004C54">
+<link rel="icon" href="/favicon.png" sizes="any">
+<script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+h1,h2,h3{font-family:Cambria,Caladea,Georgia,serif;line-height:1.2;margin:0 0 .4em}h1{font-size:26px}h2{font-size:21px}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--brand);color:#fff;border-bottom:4px solid var(--accent)}
+.top .in{max-width:860px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0}
+.mark b{display:block;font:700 20px/1.1 Cambria,Caladea,Georgia,serif}.mark small{display:block;color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tt{flex:none;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.note{font-size:15px;color:var(--mute)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}.btn.sm{padding:7px 12px;font-size:14px}.btn.bad{color:var(--bad)}.btn[disabled]{opacity:.55;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+label{display:block;font-size:15px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+input[type=password],input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.hide{display:none!important}.bad{color:var(--bad)}.good{color:var(--good)}
+.warn{border-left:4px solid var(--accent);padding:10px 12px;background:var(--chip);border-radius:8px;font-size:15px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.rows .r{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.rows .r:last-child{border:0}
+.pgs img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:0 0 10px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+footer{max-width:860px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="/admin" aria-label="Bridgehead admin"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="8" fill="#B6D63C"/><path d="M6 24h22M9.5 24V12M24.5 24V12M9.5 14.5c3.5 6 11.5 6 15 0" fill="none" stroke="#004C54" stroke-width="2.6" stroke-linecap="round"/></svg><span><small>Owner only</small><b>Scan inbox</b></span></a>
+  <button class="tt" id="themeBtn" type="button" aria-label="Switch light or dark">◐ <span id="themeLbl">Dark</span></button>
+</div></header>
+<main>
+  <!-- key setup -->
+  <section class="card hide" id="vMake">
+    <h1>Make your scan key</h1>
+    <p>One time. This makes the key pair that locks client scans. The private half stays on this device, locked with a passphrase only you know.</p>
+    <div class="warn">If you lose both this device’s copy and the backup file, or forget the passphrase, nobody can open the scans. Not Google, not Bridgehead, not you.</div>
+    <label for="mk1">Passphrase (12 characters or more; four random words works well)</label><input type="password" id="mk1" autocomplete="new-password">
+    <label for="mk2">Type it again</label><input type="password" id="mk2" autocomplete="new-password">
+    <div class="btns" style="margin-top:12px"><button class="btn p" type="button" id="mkBtn">Make my key</button></div>
+    <p class="note" id="mkMsg" aria-live="polite"></p>
+    <p class="note">Already made one on another device? <a href="#" id="toRestore">Load your backup file instead</a>.</p>
+  </section>
+
+  <section class="card hide" id="vRestore">
+    <h1>Load your key backup</h1>
+    <p>Pick the file named “Bridgehead scan key backup”. It stays locked until you type the passphrase.</p>
+    <input type="file" id="rsFile" accept=".json,application/json">
+    <p class="note" id="rsMsg"></p>
+    <p class="note"><a href="#" id="toMake">Make a new key instead</a></p>
+  </section>
+
+  <section class="card hide" id="vMade">
+    <h1>Key made ✓</h1>
+    <ol>
+      <li><b>Save the backup file</b> that just downloaded somewhere safe and offline (a USB stick in a drawer is fine). <button class="btn sm" type="button" id="reDl">Download it again</button></li>
+      <li><b>Copy your public key</b> below and paste it into <span class="mono">scan.html</span> on the line <span class="mono">var SCAN_PUBLIC_KEY = '';</span> (between the quote marks). The SOP has the steps.</li>
+      <li>Check that the scan page shows the same <b>key check</b> as here.</li>
+    </ol>
+    <label for="pubOut">Public key (safe to share; it can only lock, never unlock)</label>
+    <textarea id="pubOut" rows="4" readonly class="mono"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" type="button" id="cpPub">Copy public key</button><span class="chip" id="fpMade"></span></div>
+    <div class="btns" style="margin-top:12px"><button class="btn p" type="button" id="goUnlock">Done, go to the inbox</button></div>
+  </section>
+
+  <!-- unlock -->
+  <section class="card hide" id="vUnlock">
+    <h1>Unlock your scan key</h1>
+    <p class="note">Key check <span class="chip" id="fpLock"></span></p>
+    <label for="ulPw">Passphrase</label><input type="password" id="ulPw" autocomplete="current-password">
+    <div class="btns" style="margin-top:12px"><button class="btn p" type="button" id="ulBtn">Unlock</button></div>
+    <p class="note" id="ulMsg" aria-live="polite"></p>
+    <details style="margin-top:10px"><summary class="note" style="cursor:pointer">Key options</summary>
+      <div class="btns" style="margin-top:8px"><button class="btn sm" type="button" id="showPub">Show my public key</button><button class="btn sm" type="button" id="dlKey">Download key backup</button><button class="btn sm bad" type="button" id="forget">Remove key from this device</button></div>
+      <textarea id="pubShow" rows="4" readonly class="mono hide" style="margin-top:8px"></textarea>
+    </details>
+  </section>
+
+  <!-- inbox -->
+  <div id="vInbox" class="hide">
+    <section class="card">
+      <div class="btns" style="justify-content:space-between;align-items:center"><h1 style="margin:0">Client scans</h1><span><span class="chip" id="fpIn"></span> <button class="btn sm" type="button" id="lockBtn">Lock</button></span></div>
+      <p class="note" id="inMsg">Loading…</p>
+      <div class="rows" id="list"></div>
+      <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" id="refresh">Refresh</button><label class="btn sm" style="margin:0;color:var(--ink)">Open a locked file from this device<input type="file" id="localFile" accept=".bhscan,.json,application/json" class="hide"></label></div>
+    </section>
+    <section class="card hide" id="view">
+      <div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0" id="vwTitle"></h2><button class="btn sm" type="button" id="vwClose">Close</button></div>
+      <p class="note" id="vwMeta"></p>
+      <div class="btns"><button class="btn sm p" type="button" id="vwPdf">Download PDF</button><button class="btn sm" type="button" id="vwTxt">Download text</button><button class="btn sm" type="button" id="vwCsv">Download tools list</button></div>
+      <div id="vwNote" class="warn hide" style="margin-top:12px"></div>
+      <h3 style="margin-top:14px">Tools they use</h3>
+      <table id="vwTools"><thead><tr><th>Tool</th><th>Type</th><th>How we know</th></tr></thead><tbody></tbody></table>
+      <h3 style="margin-top:14px">Pages</h3>
+      <div class="pgs" id="vwPages"></div>
+      <details><summary style="cursor:pointer;font-weight:700">Text read from the pages</summary><pre class="mono" id="vwText" style="white-space:pre-wrap"></pre></details>
+    </section>
+  </div>
+  <section class="card hide" id="vSign">
+    <h1>Sign in as owner first</h1>
+    <p>The inbox list comes from your admin sign-in. Sign in on the admin page, then come back.</p>
+    <a class="btn p" href="/admin">Go to admin sign-in</a>
+    <p class="note" style="margin-top:10px">You can still open a locked file you saved on this device:</p>
+    <label class="btn sm" style="margin:0;color:var(--ink)">Open a locked file<input type="file" id="localFile2" accept=".bhscan,.json,application/json" class="hide"></label>
+  </section>
+</main>
+<footer>Scans are locked on the client’s phone before upload (RSA-OAEP 4096 + AES-256-GCM). The private key never leaves this device unlocked. <a href="/scan">Client scan page</a></footer>
+
+<script>
+/* ===== Owner settings ===== */
+var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';
+/* ========================== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY_STORE = 'bh_scan_key_v1', ITER = 600000;
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  function txt(el, s) { el.textContent = s == null ? '' : String(s); return el; }
+  function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) txt(e, s); return e; }
+  function cur() { var a = document.documentElement.getAttribute('data-theme'); if (a === 'dark' || a === 'light') return a; try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  function showTheme() { $('themeLbl').textContent = cur() === 'dark' ? 'Light' : 'Dark'; }
+  $('themeBtn').addEventListener('click', function () { var t = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); lsSet('bh_site_theme', t); showTheme(); });
+  showTheme();
+
+  var enc = new TextEncoder(), dec = new TextDecoder();
+  function b64(buf) { var u = new Uint8Array(buf), s = '', i, CH = 0x8000; for (i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  var RSA = { name: 'RSA-OAEP', hash: 'SHA-256' };
+  function fingerprint(jwk) { return crypto.subtle.digest('SHA-256', enc.encode(jwk.n + '.' + jwk.e)).then(function (h) { return b64(h).replace(/[^A-Za-z0-9]/g, '').slice(0, 16); }); }
+  function passKey(pw, salt, iter) {
+    return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); });
+  }
+  var stored = null, priv = null, kid = '';
+  function readStored() { try { stored = JSON.parse(lsGet(KEY_STORE) || 'null'); } catch (e) { stored = null; } return stored; }
+
+  /* views */
+  var VIEWS = ['vMake', 'vRestore', 'vMade', 'vUnlock', 'vInbox', 'vSign'];
+  function show(id) { VIEWS.forEach(function (v) { $(v).classList.toggle('hide', v !== id); }); }
+  function download(data, name, type) { var u = URL.createObjectURL(new Blob([data], { type: type })), a = mk('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000); }
+  function backup() { download(JSON.stringify(stored, null, 1), 'Bridgehead scan key backup.json', 'application/json'); }
+
+  /* make key */
+  $('mkBtn').addEventListener('click', function () {
+    var a = $('mk1').value, b = $('mk2').value, btn = this;
+    if (a.length < 12) { txt($('mkMsg'), 'Use 12 characters or more.'); return; }
+    if (a !== b) { txt($('mkMsg'), 'The two passphrases don’t match.'); return; }
+    btn.disabled = true; txt($('mkMsg'), 'Making a 4096-bit key. This can take up to a minute on a phone…');
+    var kp, pubJwk, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['wrapKey', 'unwrapKey'])
+      .then(function (k) { kp = k; return crypto.subtle.exportKey('jwk', kp.publicKey); })
+      .then(function (j) { pubJwk = { kty: j.kty, n: j.n, e: j.e, alg: 'RSA-OAEP-256', ext: true, key_ops: ['wrapKey'] }; return fingerprint(pubJwk); })
+      .then(function (f) { kid = f; return crypto.subtle.exportKey('pkcs8', kp.privateKey); })
+      .then(function (pk) { return passKey(a, salt, ITER).then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: enc.encode('bridgehead-scan-key|' + kid) }, k, pk); }); })
+      .then(function (ct) {
+        stored = { v: 1, kid: kid, made: new Date().toISOString(), pub: pubJwk, kdf: { alg: 'PBKDF2-SHA256', iter: ITER, salt: b64(salt) }, iv: b64(iv), priv: b64(ct) };
+        lsSet(KEY_STORE, JSON.stringify(stored)); backup();
+        $('pubOut').value = JSON.stringify(pubJwk); txt($('fpMade'), 'Key check ' + kid); $('mk1').value = $('mk2').value = ''; show('vMade');
+      }).catch(function () { txt($('mkMsg'), 'This browser could not make the key. Try Chrome or Safari, updated.'); })
+      .then(function () { btn.disabled = false; });
+  });
+  $('reDl').addEventListener('click', backup);
+  function copy(val, btn) { try { navigator.clipboard.writeText(val).then(function () { txt(btn, 'Copied ✓'); }); } catch (e) { alert('Select the text and copy it.'); } }
+  $('cpPub').addEventListener('click', function () { copy($('pubOut').value, this); });
+  $('goUnlock').addEventListener('click', startUnlock);
+  $('toRestore').addEventListener('click', function (e) { e.preventDefault(); show('vRestore'); });
+  $('toMake').addEventListener('click', function (e) { e.preventDefault(); show('vMake'); });
+  $('rsFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    f.text().then(function (t) { var o = JSON.parse(t); if (!o || o.v !== 1 || !o.priv || !o.pub || !o.kdf) throw 0; stored = o; lsSet(KEY_STORE, JSON.stringify(o)); startUnlock(); })
+      .catch(function () { txt($('rsMsg'), 'That isn’t a Bridgehead scan key backup.'); });
+  });
+
+  /* unlock */
+  function startUnlock() { readStored(); if (!stored) { show('vMake'); return; } kid = stored.kid; txt($('fpLock'), kid); show('vUnlock'); setTimeout(function () { try { $('ulPw').focus(); } catch (e) {} }, 50); }
+  function doUnlock() {
+    var pw = $('ulPw').value; if (!pw) return; $('ulBtn').disabled = true; txt($('ulMsg'), 'Unlocking…');
+    passKey(pw, unb64(stored.kdf.salt), stored.kdf.iter)
+      .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(stored.iv), additionalData: enc.encode('bridgehead-scan-key|' + stored.kid) }, k, unb64(stored.priv)); })
+      .then(function (pk) { return crypto.subtle.importKey('pkcs8', pk, RSA, false, ['unwrapKey']); })
+      .then(function (k) { priv = k; $('ulPw').value = ''; txt($('ulMsg'), ''); txt($('fpIn'), 'Key ' + kid); openInbox(); })
+      .catch(function () { txt($('ulMsg'), 'That passphrase didn’t open the key.'); })
+      .then(function () { $('ulBtn').disabled = false; });
+  }
+  $('ulBtn').addEventListener('click', doUnlock);
+  $('ulPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doUnlock(); });
+  $('showPub').addEventListener('click', function () { $('pubShow').value = JSON.stringify(stored.pub); $('pubShow').classList.remove('hide'); });
+  $('dlKey').addEventListener('click', backup);
+  $('forget').addEventListener('click', function () { if (!confirm('Remove the scan key from this device? Without your backup file you will not be able to open scans here again.')) return; lsSet(KEY_STORE, ''); stored = null; show('vMake'); });
+  $('lockBtn').addEventListener('click', function () { priv = null; closeView(); startUnlock(); });
+
+  /* backend */
+  function api(body) {
+    var ctl = null; try { ctl = new AbortController(); } catch (e) {}
+    var t = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} }, 90000);
+    return fetch(PORTAL_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) { clearTimeout(t); return j || {}; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function aSess() { return lsGet('bh_admin_s'); }
+
+  /* inbox */
+  function openInbox() { if (!aSess()) { show('vSign'); return; } show('vInbox'); loadList(); }
+  function loadList() {
+    txt($('inMsg'), 'Loading…'); var box = $('list'); box.innerHTML = '';
+    api({ action: 'admin_scans', s: aSess() }).then(function (d) {
+      if (!d.ok) { if (d.error === 'signed out') show('vSign'); else txt($('inMsg'), 'Could not load scans.'); return; }
+      var rows = d.scans || []; txt($('inMsg'), rows.length ? rows.length + ' scan' + (rows.length > 1 ? 's' : '') + ' waiting. Each deletes itself on its date.' : 'No scans right now.');
+      rows.forEach(function (r) {
+        var row = mk('div', 'r'), left = mk('div');
+        left.appendChild(mk('b', '', r.email)); left.appendChild(mk('div', 'note', r.uploaded + ' · ' + r.kind + ' · ' + r.pages + ' page' + (r.pages == 1 ? '' : 's') + ' · ' + Math.round((r.bytes || 0) / 1024) + ' KB · deletes ' + r.deleteAfter + (r.kid && r.kid !== kid ? ' · OTHER KEY ' + r.kid : '')));
+        var bs = mk('div', 'btns'), op = mk('button', 'btn sm p', 'Open'), del = mk('button', 'btn sm bad', 'Delete');
+        op.type = del.type = 'button';
+        op.addEventListener('click', function () { op.disabled = true; txt(op, 'Opening…'); api({ action: 'admin_scan_get', s: aSess(), id: r.id }).then(function (g) { if (!g.ok) throw 0; return openLocked(g.data, r.email); })
+          .catch(function () { alert('Could not open that scan. It may be locked to a different key, or already deleted.'); }).then(function () { op.disabled = false; txt(op, 'Open'); }); });
+        del.addEventListener('click', function () { if (!confirm('Delete this scan now? This can’t be undone.')) return; del.disabled = true; api({ action: 'admin_scan_delete', s: aSess(), id: r.id }).then(function () { closeView(); loadList(); }); });
+        bs.appendChild(op); bs.appendChild(del); row.appendChild(left); row.appendChild(bs); box.appendChild(row);
+      });
+    }).catch(function () { txt($('inMsg'), 'Could not reach the scan service.'); });
+  }
+  $('refresh').addEventListener('click', loadList);
+  function localOpen(inp) { inp.addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    if (!priv) { alert('Unlock your key first.'); return; }
+    f.text().then(function (t) { return openLocked(t, 'file on this device'); }).catch(function () { alert('That file didn’t open with your key.'); }); }); }
+  localOpen($('localFile')); localOpen($('localFile2'));
+
+  /* view */
+  var shown = null, shownFrom = '';
+  function unlockBundle(str) {
+    var f = JSON.parse(str);
+    return crypto.subtle.unwrapKey('raw', unb64(f.wk), priv, RSA, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
+      .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(f.iv), additionalData: enc.encode('bridgehead-scan-v1|' + f.kid) }, k, unb64(f.ct)); })
+      .then(function (pt) { return JSON.parse(dec.decode(pt)); });
+  }
+  function openLocked(str, from) {
+    return unlockBundle(str).then(function (o) {
+      shown = o; shownFrom = from; $('view').classList.remove('hide');
+      txt($('vwTitle'), o.label || 'Scan'); txt($('vwMeta'), from + ' · ' + (o.created || '').replace('T', ' ').slice(0, 16) + ' UTC · ' + o.kind + ' · ' + o.pages.length + ' page(s)' + (o.pages.some(function (p) { return p.signed; }) ? ' · has a signature added on the phone' : ''));
+      $('vwNote').classList.toggle('hide', !o.note); txt($('vwNote'), o.note ? 'Their note: ' + o.note : '');
+      var tb = $('vwTools').querySelector('tbody'); tb.innerHTML = '';
+      if (!o.tools || !o.tools.length) { var tr0 = mk('tr'); var td0 = mk('td', 'note', 'No tools listed.'); td0.colSpan = 3; tr0.appendChild(td0); tb.appendChild(tr0); }
+      (o.tools || []).forEach(function (t) { var tr = mk('tr'); tr.appendChild(mk('td', '', t.name)); tr.appendChild(mk('td', '', t.type)); tr.appendChild(mk('td', '', howTxt(t))); tb.appendChild(tr); });
+      var pg = $('vwPages'); pg.innerHTML = ''; o.pages.forEach(function (p, i) { var im = mk('img'); im.alt = 'Page ' + (i + 1); im.src = 'data:image/jpeg;base64,' + p.jpg; pg.appendChild(im); });
+      txt($('vwText'), o.text || '(They didn’t run text reading.)');
+      $('view').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  function howTxt(t) { return t.how === 'seen' ? (t.confirmed ? 'Spotted in pictures, client ticked it' : 'Spotted in pictures, not ticked') : 'Client added'; }
+  function closeView() { shown = null; $('view').classList.add('hide'); $('vwPages').innerHTML = ''; txt($('vwText'), ''); }
+  $('vwClose').addEventListener('click', closeView);
+  function fname(ext) { return ((shown && shown.label) || 'Bridgehead scan').replace(/[^\w \-]+/g, '').trim().slice(0, 60) + ' ' + ((shown && shown.created) || '').slice(0, 10) + ext; }
+  function makePdf(jpegs) {
+    var parts = [], len = 0, offs = [];
+    function add(x) { var u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; }
+    var n = jpegs.length, kids = [], obj = 3; jpegs.forEach(function () { kids.push(obj + ' 0 R'); obj += 3; });
+    add('%PDF-1.4\n'); offs[1] = len; add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs[2] = len; add('2 0 obj\n<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n'); obj = 3;
+    jpegs.forEach(function (j) {
+      var pw = 612, ph = Math.round(612 * j.h / j.w); if (ph > 1008) { ph = 1008; pw = Math.round(1008 * j.w / j.h); }
+      var cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+      offs[obj] = len; add(obj + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + (obj + 2) + ' 0 R >> >> /Contents ' + (obj + 1) + ' 0 R >>\nendobj\n');
+      offs[obj + 1] = len; add((obj + 1) + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+      offs[obj + 2] = len; add((obj + 2) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + j.w + ' /Height ' + j.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.bytes.length + ' >>\nstream\n'); add(j.bytes); add('\nendstream\nendobj\n'); obj += 3;
+    });
+    var xref = len, total = obj; add('xref\n0 ' + total + '\n0000000000 65535 f \n');
+    for (var i = 1; i < total; i++) add(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+    add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    var out = new Uint8Array(len), p = 0; parts.forEach(function (u) { out.set(u, p); p += u.length; }); return out;
+  }
+  $('vwPdf').addEventListener('click', function () { if (!shown) return; download(makePdf(shown.pages.map(function (p) { return { w: p.w, h: p.h, bytes: unb64(p.jpg) }; })), fname('.pdf'), 'application/pdf'); });
+  $('vwTxt').addEventListener('click', function () { if (shown) download(shown.text || '', fname('.txt'), 'text/plain'); });
+  function csvCell(s) { s = String(s == null ? '' : s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  $('vwCsv').addEventListener('click', function () { if (!shown) return; var lines = [['Client', 'Scan', 'Tool', 'Type', 'How we know'].map(csvCell).join(',')];
+    (shown.tools || []).forEach(function (t) { lines.push([shownFrom, shown.label, t.name, t.type, howTxt(t)].map(csvCell).join(',')); });
+    download(lines.join('\r\n'), fname(' tools.csv'), 'text/csv'); });
+
+  /* start */
+  if (!(window.crypto && crypto.subtle)) { document.querySelector('main').innerHTML = '<section class="card"><h1>This browser can’t open scans</h1><p>Use an updated Chrome or Safari over https.</p></section>'; return; }
+  if (readStored()) startUnlock(); else show('vMake');
+})();
+</script>
+</body>
+</html>
