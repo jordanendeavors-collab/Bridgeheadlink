@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Leave a voice message · Bridgehead</title>
+<meta name="theme-color" content="#004C54">
+<link rel="icon" href="/favicon.png" sizes="any">
+<script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;--rec:#c62828;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;--rec:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;--rec:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+h1,h2{font-family:Cambria,Caladea,Georgia,serif;line-height:1.2;margin:0 0 .4em}h1{font-size:24px}h2{font-size:20px}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--brand);color:#fff;border-bottom:4px solid var(--accent)}
+.top .in{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0}
+.mark b{display:block;font:700 20px/1.1 Cambria,Caladea,Georgia,serif}.mark small{display:block;color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tt{flex:none;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.note{font-size:15px;color:var(--mute)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}.btn.sm{padding:7px 12px;font-size:14px}.btn[disabled]{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+label.f{display:block;font-size:15px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.hide{display:none!important}.bad{color:var(--bad)}.good{color:var(--good)}
+.consent{border-left:4px solid var(--accent);padding:12px;background:var(--chip);border-radius:8px;font-size:15px}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:700;cursor:pointer}.ck input{width:24px;height:24px;flex:none}
+.big{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
+.rec{width:130px;height:130px;border-radius:50%;border:6px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--ink);font:700 15px/1.2 Calibri,Carlito,system-ui,sans-serif}
+.rec .dot{width:50px;height:50px;border-radius:50%;background:var(--rec);margin-bottom:6px}
+.rec.on{border-color:var(--rec)}.rec.on .dot{width:38px;height:38px;border-radius:8px}.rec[disabled]{opacity:.45;cursor:default}
+.clock{font:700 28px/1 ui-monospace,Consolas,monospace}
+audio{width:100%;margin:8px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{max-width:640px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="/" aria-label="Bridgehead home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="8" fill="#B6D63C"/><rect x="13" y="6" width="8" height="14" rx="4" fill="#004C54"/><path d="M9.5 16.5a7.5 7.5 0 0 0 15 0M17 24v4" fill="none" stroke="#004C54" stroke-width="2.4" stroke-linecap="round"/></svg><span><small id="fromLbl">Bridgehead</small><b>Leave a voice message</b></span></a>
+  <button class="tt" id="themeBtn" type="button" aria-label="Switch light or dark">◐ <span id="themeLbl">Dark</span></button>
+</div></header>
+<main>
+  <section class="card hide" id="vOff">
+    <h1>Voice messages aren’t open yet</h1>
+    <p>This page is being set up. Please use the contact options on the main site for now.</p>
+    <a class="btn p" href="/">Go to Bridgehead</a>
+  </section>
+
+  <div id="vMain" class="hide">
+    <div class="card hide" id="practice"><b>Practice mode.</b> Nothing is sent. The message is locked with a throwaway key to show it works, then thrown away.</div>
+    <section class="card">
+      <h1>Talk to us</h1>
+      <div class="consent" id="consentTxt">
+        <p style="margin:0 0 6px"><b>Before you record:</b> this records your voice. Your message is locked on your device before it is sent, and only the site owner can open it. It deletes itself after <b id="daysTxt">30</b> days.</p>
+        <p style="margin:0">Please don’t include passwords, card numbers or health details. Messages are up to <b id="maxTxt">2</b> minutes. Read the <a href="/privacy">privacy notice</a>.</p>
+      </div>
+      <label class="ck"><input type="checkbox" id="agree"> <span>I understand, and I agree to be recorded.</span></label>
+      <div class="big">
+        <button class="rec" type="button" id="recBtn" disabled aria-label="Start recording"><span class="dot"></span><span id="recTxt">Tap to record</span></button>
+        <div class="clock" id="clock">0:00</div>
+        <p class="note" id="recMsg" aria-live="polite" style="text-align:center;margin:0">Tick the box above to turn on the microphone.</p>
+      </div>
+    </section>
+
+    <section class="card hide" id="review">
+      <h2>Listen back</h2>
+      <audio id="play" controls preload="metadata"></audio>
+      <div class="btns"><button class="btn sm" type="button" id="redo">Record again</button></div>
+      <label class="f" for="nm">Your name (optional)</label><input type="text" id="nm" maxlength="80" autocomplete="name">
+      <label class="f" for="ct">Best way to reach you (optional: phone or email)</label><input type="text" id="ct" maxlength="120" autocomplete="email">
+      <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+      <div class="btns" style="margin-top:14px"><button class="btn p" type="button" id="send">Send message</button></div>
+      <p class="note" id="sendMsg" aria-live="polite"></p>
+    </section>
+
+    <section class="card hide" id="sent">
+      <h1>Message sent ✓</h1>
+      <p id="sentTxt">Thanks. It’s locked and on its way. You’ll hear back if you left a way to reach you.</p>
+      <div class="btns"><a class="btn" href="/">Back to the site</a></div>
+    </section>
+  </div>
+</main>
+<footer>Voice messages are locked on your device (RSA-OAEP 4096 + AES-256-GCM) before they leave it, and delete on a schedule. <a href="/privacy">Privacy</a></footer>
+
+<script src="/recorder-kit/bh-recorder.js"></script>
+<script src="/recorder-kit/bh-lock.js"></script>
+<script>
+/* ===== Settings (the SOP says what to change) ===== */
+var VM_OPEN = false;            /* stays false until the privacy notice covers voice messages */
+var VM_PUBLIC_KEY = '';         /* same public key as Bridgehead Scan (from /scan-inbox). Blank = closed. */
+var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';
+var VM_MAX_SECONDS = 120;       /* keep in step with VM_MAX_SECONDS in Voicemail.gs */
+var VM_DAYS = 30;               /* keep in step with VM_DAYS in Voicemail.gs */
+var VM_SITES = { bridgehead: 'Bridgehead', mathbeats: 'Math Beats Studio', learn: 'Bridgehead Learning Lab' };
+
+(function () {
+  'use strict';
+  var R = window.BHRecorder, L = window.BHLock;
+  var $ = function (id) { return document.getElementById(id); };
+  function txt(el, s) { el.textContent = s == null ? '' : String(s); return el; }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function cur() { var a = document.documentElement.getAttribute('data-theme'); if (a === 'dark' || a === 'light') return a; try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  function showTheme() { txt($('themeLbl'), cur() === 'dark' ? 'Light' : 'Dark'); }
+  $('themeBtn').addEventListener('click', function () { var t = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); lsSet('bh_site_theme', t); showTheme(); });
+  showTheme();
+
+  var q = new URLSearchParams(location.search), practice = q.get('demo') === '1';
+  var from = Object.prototype.hasOwnProperty.call(VM_SITES, q.get('from')) ? q.get('from') : 'bridgehead';
+  txt($('fromLbl'), VM_SITES[from]);
+  txt($('daysTxt'), VM_DAYS); txt($('maxTxt'), Math.round(VM_MAX_SECONDS / 60));
+
+  var pub = null, practiceKeys = null, rec = null, last = null, url = '';
+  function closed() { $('vOff').classList.remove('hide'); }
+  function ready() { $('vMain').classList.remove('hide'); if (practice) $('practice').classList.remove('hide'); }
+
+  if (practice) {
+    L.practiceKeys().then(function (k) { practiceKeys = k; pub = k.pub; ready(); }, closed);
+  } else {
+    var jwk = null; try { jwk = VM_PUBLIC_KEY ? JSON.parse(VM_PUBLIC_KEY) : null; } catch (e) { jwk = null; }
+    if (!VM_OPEN || !jwk || !PORTAL_ENDPOINT) closed();
+    else L.importPublic(jwk).then(function (p) { pub = p; ready(); }, closed);
+  }
+  if (!R.canRecord()) { txt($('recMsg'), 'This browser can’t record. Try Safari on iPhone or Chrome.'); $('agree').disabled = true; }
+
+  $('agree').addEventListener('change', function () { $('recBtn').disabled = !this.checked || !R.canRecord(); txt($('recMsg'), this.checked ? 'Tap the button and start talking.' : 'Tick the box above to turn on the microphone.'); });
+
+  function setBtn(s) {
+    var on = s === 'recording';
+    $('recBtn').classList.toggle('on', on);
+    txt($('recTxt'), s === 'starting' ? 'Starting…' : s === 'stopping' ? 'Finishing…' : on ? 'Tap to stop' : 'Tap to record');
+  }
+  $('recBtn').addEventListener('click', function () {
+    if (!$('agree').checked) return;
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (rec && rec.state !== 'idle') return;
+    $('review').classList.add('hide');
+    rec = R.create({
+      keep: false, maxMs: VM_MAX_SECONDS * 1000, bitrate: 48000, source: 'voicemail',
+      onState: setBtn,
+      onTick: function (ms) { txt($('clock'), R.clock(ms)); var left = VM_MAX_SECONDS - Math.floor(ms / 1000); if (left <= 15 && left > 0) txt($('recMsg'), left + ' seconds left'); },
+      onError: function (e) { txt($('recMsg'), e.message); },
+      onStop: function (r) {
+        if (!r || !r.blob.size) { txt($('recMsg'), 'Nothing was recorded. Try again.'); return; }
+        last = r; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(r.blob); $('play').src = url;
+        $('review').classList.remove('hide'); txt($('recMsg'), 'Got it. Listen back, then send.'); txt($('sendMsg'), '');
+      }
+    });
+    rec.start().then(function () { txt($('recMsg'), 'Recording… up to ' + Math.round(VM_MAX_SECONDS / 60) + ' minutes.'); }, function (e) { txt($('recMsg'), e.message); });
+  });
+  $('redo').addEventListener('click', function () { last = null; $('review').classList.add('hide'); txt($('clock'), '0:00'); $('recBtn').click(); });
+
+  function api(body) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var t = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} }, 90000);
+    return fetch(PORTAL_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) { clearTimeout(t); return j || {}; }, function (e) { clearTimeout(t); throw e; });
+  }
+
+  $('send').addEventListener('click', function () {
+    if (!last || !pub) return;
+    var btn = this; btn.disabled = true; txt($('sendMsg'), 'Locking your message…');
+    var secs = Math.max(1, Math.round(last.ms / 1000));
+    L.blobToB64(last.blob).then(function (audio) {
+      return L.lock({ v: 1, created: new Date().toISOString(), from: from, name: $('nm').value.trim().slice(0, 80), contact: $('ct').value.trim().slice(0, 120), mime: last.mime, ms: last.ms, audio: audio }, pub);
+    }).then(function (locked) {
+      if (practice) {
+        txt($('sendMsg'), 'Checking the lock with the practice key…');
+        return L.unlock(locked, practiceKeys.priv).then(function (o) {
+          return { ok: true, practice: true, bytes: locked.length, back: o };
+        });
+      }
+      txt($('sendMsg'), 'Sending…');
+      return api({ action: 'vm_put', from: from, secs: secs, hp: $('website').value, data: locked });
+    }).then(function (d) {
+      if (!d || !d.ok) throw new Error(d && d.error === 'busy' ? 'busy' : 'fail');
+      $('review').classList.add('hide'); $('sent').classList.remove('hide');
+      if (d.practice) txt($('sentTxt'), 'Practice only: the message was locked (' + Math.round(d.bytes / 1024) + ' KB) and opened again with the throwaway key, ' + R.clock(d.back.ms) + ' of audio. Nothing left this device.');
+      try { $('sent').scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
+      last = null;
+    }).catch(function (e) {
+      txt($('sendMsg'), e && e.message === 'busy' ? 'Lots of messages right now. Please try again in an hour.' : 'That didn’t send. Check your connection and tap Send again.');
+    }).then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
