@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bridgehead Recorder</title>
+<meta name="theme-color" content="#004C54">
+<link rel="manifest" href="/recorder.webmanifest">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recorder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;--rec:#c62828;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;--rec:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;--rec:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:Cambria,Caladea,Georgia,serif;line-height:1.2;margin:0 0 .4em}h1{font-size:24px}h2{font-size:20px}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--brand);color:#fff;border-bottom:4px solid var(--accent);padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0}
+.mark b{display:block;font:700 20px/1.1 Cambria,Caladea,Georgia,serif}.mark small{display:block;color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tt{flex:none;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+nav.tabs{max-width:720px;margin:0 auto;display:flex;gap:6px;padding:10px 16px 0}
+nav.tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
+main{max-width:720px;margin:0 auto;padding:12px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+.note{font-size:15px;color:var(--mute)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}.btn.sm{padding:7px 12px;font-size:14px}.btn.bad{color:var(--bad)}.btn[disabled]{opacity:.55;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+label.f{display:block;font-size:15px;font-weight:700;color:var(--mute);margin:0 0 4px}
+input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.hide{display:none!important}.bad{color:var(--bad)}.good{color:var(--good)}
+.warn{border-left:4px solid var(--accent);padding:10px 12px;background:var(--chip);border-radius:8px;font-size:15px}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.big{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px}
+.rec{width:148px;height:148px;border-radius:50%;border:6px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--ink);font:700 16px/1.2 Calibri,Carlito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.rec .dot{width:58px;height:58px;border-radius:50%;background:var(--rec);margin-bottom:6px;transition:border-radius .2s,width .2s,height .2s}
+.rec.on{border-color:var(--rec)}.rec.on .dot{width:42px;height:42px;border-radius:8px}
+.clock{font:700 34px/1 ui-monospace,Consolas,monospace;letter-spacing:.02em}
+.lvl{width:100%;max-width:320px;height:10px;border-radius:6px;background:var(--chip);overflow:hidden}.lvl i{display:block;height:100%;width:0;background:var(--good);transition:width .08s}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opts label{display:flex;gap:10px;align-items:flex-start;font-size:16px;cursor:pointer}.opts input{width:22px;height:22px;flex:none;margin-top:2px}
+.live{min-height:70px;max-height:40vh;overflow:auto;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+.live em{color:var(--mute)}
+.rows .r{padding:12px 0;border-bottom:1px solid var(--line)}.rows .r:last-child{border:0}
+.rows summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rows summary::-webkit-details-marker{display:none}
+.rows .nm{font-weight:700;word-break:break-word}
+audio{width:100%;margin:10px 0}
+footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="/recorder" aria-label="Bridgehead Recorder"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="8" fill="#B6D63C"/><rect x="13" y="6" width="8" height="14" rx="4" fill="#004C54"/><path d="M9.5 16.5a7.5 7.5 0 0 0 15 0M17 24v4" fill="none" stroke="#004C54" stroke-width="2.4" stroke-linecap="round"/></svg><span><small>Bridgehead</small><b>Recorder</b></span></a>
+  <button class="tt" id="themeBtn" type="button" aria-label="Switch light or dark">◐ <span id="themeLbl">Dark</span></button>
+</div></header>
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" id="tRec" aria-selected="true" aria-controls="pRec">Record</button>
+  <button type="button" role="tab" id="tDic" aria-selected="false" aria-controls="pDic">Dictate</button>
+  <button type="button" role="tab" id="tLib" aria-selected="false" aria-controls="pLib">Saved <span id="libN"></span></button>
+</nav>
+<main>
+  <div id="noRec" class="card warn hide">This browser can’t record audio. Open this page in Safari on iPhone or Chrome on Android or a computer.</div>
+  <div id="recovered" class="card hide"><b>Recovered a recording that was cut off.</b> <span class="note" id="recoveredTxt"></span> <button class="btn sm" type="button" id="seeRecovered">See it</button></div>
+
+  <!-- RECORD -->
+  <section id="pRec" role="tabpanel" aria-labelledby="tRec">
+    <div class="card">
+      <label class="f" for="label">What’s this about? (optional, becomes the file name)</label>
+      <input type="text" id="label" maxlength="60" placeholder="Recording" autocomplete="off">
+      <div class="big">
+        <button class="rec" type="button" id="recBtn" aria-label="Start recording"><span class="dot"></span><span id="recTxt">Tap to record</span></button>
+        <div class="clock" id="clock" aria-live="off">0:00</div>
+        <div class="lvl" aria-hidden="true"><i id="lvl"></i></div>
+        <div class="btns"><button class="btn sm hide" type="button" id="pauseBtn">Pause</button></div>
+        <p class="note" id="recMsg" aria-live="polite" style="text-align:center;margin:0"></p>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="optWords"> <span>Live words while I talk <span class="note" id="wordsNote"></span></span></label>
+        <label><input type="checkbox" id="optMusic"> <span>Music mode <span class="note">(no noise filter or volume leveling; best for beats and instruments)</span></span></label>
+      </div>
+    </div>
+    <div class="card hide" id="liveCard">
+      <h2>Words so far</h2>
+      <div class="live" id="live" aria-live="polite"></div>
+    </div>
+    <div class="card hide" id="doneCard">
+      <h2 id="doneName"></h2>
+      <p class="note" id="doneMeta"></p>
+      <audio id="donePlay" controls preload="metadata"></audio>
+      <div class="btns" id="doneBtns"></div>
+    </div>
+    <details class="card" id="installTip">
+      <summary style="cursor:pointer;font-weight:700">Put this on your home screen (one tap to start)</summary>
+      <p><b>iPhone:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>.</p>
+      <p><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>. <button class="btn sm hide" type="button" id="installBtn">Install now</button></p>
+      <p class="note">Recordings stay on this phone until you share or save them. Keep the screen on while recording; most phones pause the mic when the screen locks or you switch apps. Anything recorded up to that point is kept.</p>
+    </details>
+  </section>
+
+  <!-- DICTATE -->
+  <section id="pDic" role="tabpanel" aria-labelledby="tDic" class="hide">
+    <div class="card">
+      <h1>Dictate</h1>
+      <p class="note" id="dicNote">Talk and the words land below. Fix anything by typing. Nothing is recorded as audio here.</p>
+      <div class="btns" style="margin:6px 0 10px"><button class="btn p" type="button" id="dicBtn">Start talking</button><span class="chip hide" id="dicOn">Listening…</span></div>
+      <textarea id="dicTxt" rows="10" placeholder="Your words show up here."></textarea>
+      <p class="note" id="dicInterim" style="min-height:1.5em;margin:4px 0"></p>
+      <div class="btns"><button class="btn sm" type="button" id="dicCopy">Copy</button><button class="btn sm" type="button" id="dicShare">Share</button><button class="btn sm" type="button" id="dicSave">Save as text file</button><button class="btn sm bad" type="button" id="dicClear">Clear</button></div>
+      <p class="note" id="dicMsg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section id="pLib" role="tabpanel" aria-labelledby="tLib" class="hide">
+    <div class="card">
+      <h1>Saved on this phone</h1>
+      <p class="note" id="libMsg">Loading…</p>
+      <div class="rows" id="libList"></div>
+      <p class="note" id="libUse"></p>
+    </div>
+  </section>
+</main>
+<footer>Recordings are kept in this browser on this device. <b>Share</b> sends the audio and a words file to Drive, Files, email or any app you pick. Live words use your phone’s own speech service (Apple or Google), not Bridgehead.</footer>
+
+<script src="/recorder-kit/bh-recorder.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.BHRecorder;
+  var $ = function (id) { return document.getElementById(id); };
+  function txt(el, s) { el.textContent = s == null ? '' : String(s); return el; }
+  function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) txt(e, s); return e; }
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  var isAndroid = /Android/i.test(navigator.userAgent);
+
+  /* theme */
+  function cur() { var a = document.documentElement.getAttribute('data-theme'); if (a === 'dark' || a === 'light') return a; try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  function showTheme() { txt($('themeLbl'), cur() === 'dark' ? 'Light' : 'Dark'); }
+  $('themeBtn').addEventListener('click', function () { var t = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); lsSet('bh_site_theme', t); showTheme(); });
+  showTheme();
+
+  /* tabs */
+  var TABS = [['tRec', 'pRec'], ['tDic', 'pDic'], ['tLib', 'pLib']];
+  function tab(id) { TABS.forEach(function (p) { var on = p[0] === id; $(p[0]).setAttribute('aria-selected', on ? 'true' : 'false'); $(p[1]).classList.toggle('hide', !on); }); if (id === 'tLib') loadLib(); }
+  TABS.forEach(function (p) { $(p[0]).addEventListener('click', function () { tab(p[0]); }); });
+
+  /* files out: share sheet first, download as the fallback */
+  function download(blob, name) { var u = URL.createObjectURL(blob), a = mk('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 8000); }
+  function shareFiles(files, title) {
+    try {
+      if (navigator.canShare && navigator.canShare({ files: files })) return navigator.share({ files: files, title: title }).then(function () { return 'shared'; }, function (e) { if (e && e.name === 'AbortError') return 'cancelled'; throw e; });
+    } catch (e) {}
+    files.forEach(function (f, i) { setTimeout(function () { download(f, f.name); }, i * 600); });
+    return Promise.resolve('downloaded');
+  }
+  function audioFile(meta, blob) { return new File([blob], R.fileName(meta.created, meta.label, meta.ext), { type: (meta.mime || 'audio/webm').split(';')[0] }); }
+  function wordsFile(meta) { return new File([R.transcriptText(meta)], R.fileName(meta.created, meta.label + ' words', 'txt'), { type: 'text/plain' }); }
+
+  function actionButtons(box, meta, blob, after) {
+    box.innerHTML = '';
+    function b(label, cls, fn) { var x = mk('button', 'btn sm' + (cls ? ' ' + cls : ''), label); x.type = 'button'; x.addEventListener('click', function () { fn(x); }); box.appendChild(x); return x; }
+    b('Share audio + words', 'p', function () { shareFiles([audioFile(meta, blob), wordsFile(meta)], meta.label).catch(function () { alert('Sharing didn’t work here. Use the Save buttons.'); }); });
+    b('Save audio', '', function () { download(blob, audioFile(meta, blob).name); });
+    b('Save words', '', function () { download(new Blob([R.transcriptText(meta)], { type: 'text/plain' }), wordsFile(meta).name); });
+    b('Save as WAV', '', function (x) {
+      txt(x, 'Making WAV…'); x.disabled = true;
+      R.toWav(blob).then(function (w) { download(w, R.fileName(meta.created, meta.label, 'wav')); }, function () { alert('This browser couldn’t turn the recording into WAV. Save audio works everywhere.'); })
+        .then(function () { txt(x, 'Save as WAV'); x.disabled = false; });
+    });
+    b('Rename', '', function () {
+      var n = prompt('New name', meta.label); if (n == null) return;
+      R.rename(meta.id, n).then(function (m) { if (m) { meta.label = m.label; if (after) after(); } });
+    });
+    b('Delete', 'bad', function () {
+      if (!confirm('Delete “' + meta.label + '” from this phone? This can’t be undone. Share or save it first if you want a copy.')) return;
+      R.remove(meta.id).then(function () { if (after) after(true); });
+    });
+  }
+
+  /* ---------- record ---------- */
+  var rec = null, dic = null, liveLines = [], interim = '';
+  var canWords = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  if (!R.canRecord()) { $('noRec').classList.remove('hide'); $('recBtn').disabled = true; }
+  if (!canWords) { $('optWords').disabled = true; txt($('wordsNote'), '(this browser has no speech to text; hand the file to Claude instead)'); }
+  else if (isAndroid) txt($('wordsNote'), '(on Android the words and the recording can fight over the mic; if the audio comes out silent, turn this off)');
+  $('optWords').checked = canWords && lsGet('bh_rec_words') !== 'off' && !(isAndroid && lsGet('bh_rec_words') !== 'on');
+  $('optMusic').checked = lsGet('bh_rec_music') === 'on';
+  $('optWords').addEventListener('change', function () { lsSet('bh_rec_words', this.checked ? 'on' : 'off'); });
+  $('optMusic').addEventListener('change', function () { lsSet('bh_rec_music', this.checked ? 'on' : ''); });
+
+  function paintLive() {
+    var box = $('live'); box.innerHTML = '';
+    liveLines.forEach(function (l) { box.appendChild(document.createTextNode('[' + R.clock(l.t) + '] ' + l.text + '\n')); });
+    if (interim) box.appendChild(mk('em', '', interim));
+    box.scrollTop = box.scrollHeight;
+  }
+  function setBtn(state) {
+    var on = state === 'recording' || state === 'paused';
+    $('recBtn').classList.toggle('on', on);
+    $('recBtn').setAttribute('aria-label', on ? 'Stop recording' : 'Start recording');
+    txt($('recTxt'), state === 'starting' ? 'Starting…' : state === 'stopping' ? 'Saving…' : on ? 'Tap to stop' : 'Tap to record');
+    $('pauseBtn').classList.toggle('hide', !on || !window.MediaRecorder || !MediaRecorder.prototype.pause);
+    txt($('pauseBtn'), state === 'paused' ? 'Resume' : 'Pause');
+    $('label').disabled = on; $('optMusic').disabled = on; $('optWords').disabled = on || !canWords;
+  }
+  function startRec() {
+    $('doneCard').classList.add('hide'); txt($('recMsg'), ''); liveLines = []; interim = '';
+    rec = R.create({
+      keep: true, label: $('label').value, raw: $('optMusic').checked, source: 'recorder',
+      onState: setBtn,
+      onTick: function (ms) { txt($('clock'), R.clock(ms)); },
+      onLevel: function (v) { $('lvl').style.width = Math.round(v * 100) + '%'; },
+      onError: function (e) { txt($('recMsg'), e.message); },
+      onStop: showDone
+    });
+    rec.start().then(function () {
+      txt($('recMsg'), 'Recording. Saved to this phone as you go.');
+      if ($('optWords').checked && canWords) {
+        $('liveCard').classList.remove('hide'); paintLive();
+        dic = R.dictation({
+          onFinal: function (t) { var at = rec ? rec.elapsed() : 0; liveLines.push({ t: at, text: t }); if (rec) rec.addWords(t, at); interim = ''; paintLive(); },
+          onInterim: function (t) { interim = t; paintLive(); },
+          onError: function (m) { txt($('recMsg'), m + ' The audio keeps recording.'); }
+        });
+        dic.start();
+      } else $('liveCard').classList.add('hide');
+    }, function (e) { txt($('recMsg'), e.message); });
+  }
+  function stopRec() { if (dic) { dic.stop(); dic = null; } if (rec) rec.stop(); }
+  $('recBtn').addEventListener('click', function () {
+    if (!rec || rec.state === 'idle') startRec();
+    else if (rec.state === 'recording' || rec.state === 'paused') stopRec();
+  });
+  $('pauseBtn').addEventListener('click', function () {
+    if (!rec) return;
+    if (rec.state === 'recording') { rec.pause(); if (dic) dic.stop(); txt($('recMsg'), 'Paused.'); }
+    else if (rec.state === 'paused') { rec.resume(); if (dic) dic.start(); txt($('recMsg'), 'Recording.'); }
+  });
+  var doneUrl = '';
+  function showDone(r) {
+    $('lvl').style.width = '0';
+    if (!r) return;
+    var meta = r.meta;
+    if (doneUrl) URL.revokeObjectURL(doneUrl);
+    doneUrl = URL.createObjectURL(r.blob); $('donePlay').src = doneUrl;
+    function paint() { txt($('doneName'), R.fileName(meta.created, meta.label, meta.ext)); }
+    paint();
+    txt($('doneMeta'), R.clock(meta.ms) + ' long · ' + size(r.blob.size) + ' · ' + (meta.transcript.length ? meta.transcript.length + ' lines of words' : 'no live words'));
+    actionButtons($('doneBtns'), meta, r.blob, function (gone) { if (gone) { $('doneCard').classList.add('hide'); } else paint(); countLib(); });
+    $('doneCard').classList.remove('hide');
+    txt($('recMsg'), 'Saved ✓  Share it to your Drive folder when you want Claude to have it.');
+    $('label').value = '';
+    countLib();
+  }
+  // a stop from the system (call, app switch) still lands in showDone through onStop
+
+  /* ---------- dictate ---------- */
+  var dd = null, DIC_KEY = 'bh_rec_dictation';
+  $('dicTxt').value = lsGet(DIC_KEY);
+  $('dicTxt').addEventListener('input', function () { lsSet(DIC_KEY, this.value); });
+  if (!canWords) { $('dicBtn').disabled = true; txt($('dicNote'), 'This browser has no built-in speech to text. Safari on iPhone and Chrome do. You can still type here, or use the phone keyboard’s microphone key.'); }
+  function addText(t) { var a = $('dicTxt'); a.value = (a.value && !/\s$/.test(a.value) ? a.value + ' ' : a.value) + t; lsSet(DIC_KEY, a.value); a.scrollTop = a.scrollHeight; }
+  $('dicBtn').addEventListener('click', function () {
+    if (dd) { dd.stop(); dd = null; txt(this, 'Start talking'); $('dicOn').classList.add('hide'); txt($('dicInterim'), ''); return; }
+    dd = R.dictation({ onFinal: function (t) { addText(t.charAt(0).toUpperCase() + t.slice(1) + (/[.?!]$/.test(t) ? '' : '.')); }, onInterim: function (t) { txt($('dicInterim'), t); }, onError: function (m) { txt($('dicMsg'), m); } });
+    if (dd.start()) { txt(this, 'Stop'); $('dicOn').classList.remove('hide'); txt($('dicMsg'), ''); } else dd = null;
+  });
+  function dicFile() { return new File([$('dicTxt').value + '\n'], R.stamp() + ' Dictation.txt', { type: 'text/plain' }); }
+  $('dicCopy').addEventListener('click', function () { var v = $('dicTxt').value; try { navigator.clipboard.writeText(v).then(function () { txt($('dicMsg'), 'Copied ✓'); }, function () { $('dicTxt').select(); txt($('dicMsg'), 'Selected. Copy it from the menu.'); }); } catch (e) { $('dicTxt').select(); } });
+  $('dicShare').addEventListener('click', function () { if (!$('dicTxt').value.trim()) return; shareFiles([dicFile()], 'Dictation'); });
+  $('dicSave').addEventListener('click', function () { if (!$('dicTxt').value.trim()) return; download(dicFile(), dicFile().name); });
+  $('dicClear').addEventListener('click', function () { if ($('dicTxt').value && !confirm('Clear the words? Save or share them first if you need them.')) return; $('dicTxt').value = ''; lsSet(DIC_KEY, ''); });
+
+  /* ---------- saved ---------- */
+  var urls = [];
+  function countLib() { R.list().then(function (all) { txt($('libN'), all.length ? '(' + all.length + ')' : ''); }, function () {}); }
+  function loadLib() {
+    urls.forEach(URL.revokeObjectURL); urls = [];
+    var box = $('libList'); box.innerHTML = '';
+    R.list().then(function (all) {
+      all = all.filter(function (m) { return m.status !== 'recording' || !rec || rec.id !== m.id; });
+      txt($('libMsg'), all.length ? 'Newest first. Tap one to play, share or save.' : 'Nothing saved yet. Recordings show up here as soon as you stop.');
+      all.forEach(function (m) {
+        var d = mk('details', 'r'), s = mk('summary'), left = mk('span');
+        left.appendChild(mk('span', 'nm', R.fileName(m.created, m.label, m.ext)));
+        left.appendChild(mk('div', 'note', (m.ms ? R.clock(m.ms) + ' · ' : '') + size(m.bytes || 0) + ((m.transcript || []).length ? ' · words' : '')));
+        s.appendChild(left);
+        if (m.status === 'recovered') s.appendChild(mk('span', 'chip', 'Recovered'));
+        d.appendChild(s);
+        var body = mk('div'); d.appendChild(body);
+        d.addEventListener('toggle', function () {
+          if (!d.open || body.childNodes.length) return;
+          R.get(m.id).then(function (x) {
+            if (!x) return;
+            var u = URL.createObjectURL(x.blob); urls.push(u);
+            var a = mk('audio'); a.controls = true; a.preload = 'metadata'; a.src = u; body.appendChild(a);
+            if ((x.meta.transcript || []).length) { var w = mk('details'); w.appendChild(mk('summary', 'note', 'Words')); w.appendChild(mk('div', 'live', R.transcriptText(x.meta))); body.appendChild(w); }
+            var bt = mk('div', 'btns'); body.appendChild(bt);
+            actionButtons(bt, x.meta, x.blob, function () { loadLib(); countLib(); });
+          });
+        });
+        box.appendChild(d);
+      });
+      R.usage().then(function (u) { if (u && u.usage != null) txt($('libUse'), 'Using ' + size(u.usage) + (u.quota ? ' of about ' + size(u.quota) + ' this browser allows.' : '.')); });
+    }, function () { txt($('libMsg'), 'This browser blocked local storage (private browsing does this). Recordings can still be shared right after you stop.'); });
+  }
+
+  /* ---------- cut-off recordings from last time ---------- */
+  R.recover().then(function (cut) {
+    if (!cut || !cut.length) return;
+    txt($('recoveredTxt'), cut.length === 1 ? R.fileName(cut[0].created, cut[0].label, cut[0].ext) + ' is in Saved.' : cut.length + ' recordings are in Saved.');
+    $('recovered').classList.remove('hide');
+  }, function () {}).then(countLib);
+  $('seeRecovered').addEventListener('click', function () { $('recovered').classList.add('hide'); tab('tLib'); });
+
+  /* ---------- home screen + offline ---------- */
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('installBtn').classList.remove('hide'); });
+  $('installBtn').addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred = null; this.classList.add('hide'); });
+  try { if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('installTip').classList.add('hide'); } catch (e) {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/recorder-sw.js', { scope: '/recorder' }).catch(function () {}); } catch (e) {} }
+
+  /* shortcuts: /recorder?tab=dictate or /recorder?tab=saved */
+  if (/[?&]tab=dictate\b/.test(location.search)) tab('tDic');
+  if (/[?&]tab=saved\b/.test(location.search)) tab('tLib');
+})();
+</script>
+</body>
+</html>
