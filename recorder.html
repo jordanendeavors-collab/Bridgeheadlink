@@ -115,7 +115,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
   <section id="pDic" role="tabpanel" aria-labelledby="tDic" class="hide">
     <div class="card">
       <h1>Dictate</h1>
-      <p class="note" id="dicNote">Talk and the words land below. Fix anything by typing. Nothing is recorded as audio here.</p>
+      <p class="note" id="dicNote">Talk and the words land below. Fix anything by typing. Nothing is recorded as audio here, but your phone sends the sound to Apple or Google to turn it into words.</p>
       <div class="btns" style="margin:6px 0 10px"><button class="btn p" type="button" id="dicBtn">Start talking</button><span class="chip hide" id="dicOn">Listening…</span></div>
       <textarea id="dicTxt" rows="10" placeholder="Your words show up here."></textarea>
       <p class="note" id="dicInterim" style="min-height:1.5em;margin:4px 0"></p>
@@ -198,8 +198,8 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
   var canWords = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   if (!R.canRecord()) { $('noRec').classList.remove('hide'); $('recBtn').disabled = true; }
   if (!canWords) { $('optWords').disabled = true; txt($('wordsNote'), '(this browser has no speech to text; hand the file to Claude instead)'); }
-  else if (isAndroid) txt($('wordsNote'), '(on Android the words and the recording can fight over the mic; if the audio comes out silent, turn this off)');
-  $('optWords').checked = canWords && lsGet('bh_rec_words') !== 'off' && !(isAndroid && lsGet('bh_rec_words') !== 'on');
+  else txt($('wordsNote'), '(off to start, so the recording stays on this phone. To add it back, tick this box; it stays on until you untick it. When on, your phone sends the sound to Apple or Google to turn it into words.' + (isAndroid ? ' On Android the words and the recording can fight over the mic; if the audio comes out silent, turn this off.' : '') + ')');
+  $('optWords').checked = canWords && lsGet('bh_rec_words') === 'on';
   $('optMusic').checked = lsGet('bh_rec_music') === 'on';
   $('optWords').addEventListener('change', function () { lsSet('bh_rec_words', this.checked ? 'on' : 'off'); });
   $('optMusic').addEventListener('change', function () { lsSet('bh_rec_music', this.checked ? 'on' : ''); });
