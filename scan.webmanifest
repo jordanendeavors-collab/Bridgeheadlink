@@ -1,0 +1,21 @@
+{
+  "name": "Bridgehead Scan",
+  "short_name": "Scan",
+  "description": "Snap papers and screens for your Bridgehead checkup. Locked on your phone before it is sent.",
+  "id": "/scan",
+  "start_url": "/scan",
+  "scope": "/scan",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061a1d",
+  "theme_color": "#004C54",
+  "icons": [
+    { "src": "/scan-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/scan-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Paper document", "url": "/scan?mode=doc" },
+    { "name": "Computer screen", "url": "/scan?mode=scr" },
+    { "name": "Practice mode", "url": "/scan?demo=1" }
+  ]
+}

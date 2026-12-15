@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Bridgehead · Scan</title>
 <meta name="theme-color" content="#004C54">
 <link rel="icon" href="/favicon.png" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/scan-apple-touch-icon.png">
+<link rel="manifest" href="/scan.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
@@ -171,6 +176,13 @@ input[type=range]{width:100%}
         <div class="btns" style="margin-top:8px"><button class="btn sm" type="button" id="dlLocked">Download the locked file</button><button class="btn sm" type="button" id="demoOpen">Unlock it the way Wayne would</button></div>
         <p class="mono" id="demoPeek"></p>
       </div>
+    </section>
+
+    <section class="card hide" id="installCard">
+      <h2>Put Scan on your home screen</h2>
+      <p class="note" style="margin-top:0">One tap opens it straight to the camera next time, even with no signal. Sending still needs signal.</p>
+      <p><b>iPhone:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>.</p>
+      <p><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>. <button class="btn sm hide" type="button" id="installBtn">Install now</button></p>
     </section>
 
     <section class="card hide" id="mineCard">
@@ -571,7 +583,17 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   /* ---------- start ---------- */
   var VIEWS = ['vOff', 'vSign', 'vApp'];
   function show(id) { VIEWS.forEach(function (v) { $(v).classList.toggle('hide', v !== id); }); }
-  setMode('doc'); drawPages();
+  var startMode = (/[?&]mode=(doc|scr)\b/.exec(location.search) || [])[1] || 'doc';
+  setMode(startMode); drawPages();
+
+  /* ---------- home screen app ---------- */
+  var asApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var deferred = null;
+  if (!asApp) $('installCard').classList.remove('hide');
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('installBtn').classList.remove('hide'); });
+  $('installBtn').addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $('installBtn').classList.add('hide'); }); });
+  window.addEventListener('appinstalled', function () { $('installCard').classList.add('hide'); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/scan-sw.js', { scope: '/scan' }).catch(function () {}); } catch (e) {} }
   if (!(window.crypto && crypto.subtle)) { show('vOff'); txt(document.querySelector('#vOff p'), 'This browser can’t lock files. Open the page in Safari or Chrome over https.'); return; }
   if (DEMO) {
     $('demoBar').classList.remove('hide'); show('vApp'); txt($('sendBtn'), 'Lock (practice)');
@@ -588,7 +610,11 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
       show('vApp'); if (d.name) txt($('hello'), 'Hi ' + String(d.name).split(' ')[0] + '. Take pictures of papers or of the screens you work on. Your phone locks each file before it leaves, and only Wayne can unlock it.');
       loadMine();
     });
-  }).catch(function () { show('vSign'); });
+  }).catch(function () {
+    // no signal: let a signed-in client keep taking pictures; sending waits for signal
+    if (sess() && navigator.onLine === false) { show('vApp'); txt($('hello'), 'No signal right now. You can take pictures and get them ready; sending needs signal.'); return; }
+    show('vSign');
+  });
 })();
 </script>
 </body>
