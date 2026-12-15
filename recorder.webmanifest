@@ -1,0 +1,19 @@
+{
+  "name": "Bridgehead Recorder",
+  "short_name": "Recorder",
+  "description": "Record, keep and dictate. Saved on your phone until you share it.",
+  "id": "/recorder",
+  "start_url": "/recorder",
+  "scope": "/recorder",
+  "display": "standalone",
+  "background_color": "#061a1d",
+  "theme_color": "#004C54",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Dictate", "url": "/recorder?tab=dictate" },
+    { "name": "Saved recordings", "url": "/recorder?tab=saved" }
+  ]
+}

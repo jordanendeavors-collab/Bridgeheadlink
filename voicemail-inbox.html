@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bridgehead · Voicemail inbox</title>
+<meta name="theme-color" content="#004C54">
+<link rel="icon" href="/favicon.png" sizes="any">
+<script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061a1d;--card:#0b2529;--ink:#e6f0ee;--mute:#a9bfbc;--line:#1f4449;--chip:#12333a;--brand:#003a40;--btn:#B6D63C;--btnInk:#061a1d;--link:#8fd8df;--bad:#ff8a80;--good:#7fd28a;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+h1,h2{font-family:Cambria,Caladea,Georgia,serif;line-height:1.2;margin:0 0 .4em}h1{font-size:24px}h2{font-size:20px}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--brand);color:#fff;border-bottom:4px solid var(--accent)}
+.top .in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.mark{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0}
+.mark b{display:block;font:700 20px/1.1 Cambria,Caladea,Georgia,serif}.mark small{display:block;color:var(--accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tt{flex:none;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.note{font-size:15px;color:var(--mute)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}.btn.sm{padding:7px 12px;font-size:14px}.btn.bad{color:var(--bad)}.btn[disabled]{opacity:.55;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+label.f{display:block;font-size:15px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.hide{display:none!important}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.rows .r{padding:12px 0;border-bottom:1px solid var(--line)}.rows .r:last-child{border:0}
+.rows .hd{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+audio{width:100%;margin:8px 0}
+footer{max-width:760px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="mark" href="/admin" aria-label="Bridgehead admin"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false"><rect x="1" y="1" width="32" height="32" rx="8" fill="#B6D63C"/><rect x="13" y="6" width="8" height="14" rx="4" fill="#004C54"/><path d="M9.5 16.5a7.5 7.5 0 0 0 15 0M17 24v4" fill="none" stroke="#004C54" stroke-width="2.4" stroke-linecap="round"/></svg><span><small>Owner only</small><b>Voicemail inbox</b></span></a>
+  <button class="tt" id="themeBtn" type="button" aria-label="Switch light or dark">◐ <span id="themeLbl">Dark</span></button>
+</div></header>
+<main>
+  <section class="card hide" id="vNoKey">
+    <h1>Make or load your owner key first</h1>
+    <p>Voicemail uses the same owner key as Bridgehead Scan. Make it (or load your backup) on the scan inbox, then come back here.</p>
+    <a class="btn p" href="/scan-inbox">Go to the scan inbox</a>
+  </section>
+  <section class="card hide" id="vUnlock">
+    <h1>Bridgehead Login</h1>
+    <p>Unlock your owner key to hear messages.</p>
+    <p class="note">Key check <span class="chip" id="fpLock"></span></p>
+    <label class="f" for="ulPw">Passphrase</label><input type="password" id="ulPw" autocomplete="current-password">
+    <div class="btns" style="margin-top:12px"><button class="btn p" type="button" id="ulBtn">Unlock</button></div>
+    <p class="note" id="ulMsg" aria-live="polite"></p>
+  </section>
+  <section class="card hide" id="vSign">
+    <h1>Sign in as owner first</h1>
+    <p>The message list comes from your admin sign-in. Sign in on the admin page, then come back.</p>
+    <a class="btn p" href="/admin">Go to admin sign-in</a>
+  </section>
+  <section class="card hide" id="vInbox">
+    <div class="btns" style="justify-content:space-between;align-items:center"><h1 style="margin:0">Voice messages</h1><span><span class="chip" id="fpIn"></span> <button class="btn sm" type="button" id="lockBtn">Lock</button></span></div>
+    <p class="note" id="inMsg">Loading…</p>
+    <div class="rows" id="list"></div>
+    <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" id="refresh">Refresh</button></div>
+  </section>
+</main>
+<footer>Messages are locked on the caller’s device before upload and delete on schedule. The private key never leaves this device unlocked. Downloaded audio is not locked: keep it somewhere private and delete it when done.</footer>
+
+<script src="/recorder-kit/bh-recorder.js"></script>
+<script src="/recorder-kit/bh-lock.js"></script>
+<script>
+var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';
+(function () {
+  'use strict';
+  var R = window.BHRecorder, L = window.BHLock;
+  var $ = function (id) { return document.getElementById(id); };
+  var enc = new TextEncoder(), RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEY_STORE = 'bh_scan_key_v1';
+  var VIEWS = ['vNoKey', 'vUnlock', 'vSign', 'vInbox'], stored = null, priv = null, urls = [];
+  function txt(el, s) { el.textContent = s == null ? '' : String(s); return el; }
+  function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) txt(e, s); return e; }
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function show(id) { VIEWS.forEach(function (v) { $(v).classList.toggle('hide', v !== id); }); }
+  function cur() { var a = document.documentElement.getAttribute('data-theme'); if (a === 'dark' || a === 'light') return a; try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  function showTheme() { txt($('themeLbl'), cur() === 'dark' ? 'Light' : 'Dark'); }
+  $('themeBtn').addEventListener('click', function () { var t = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); lsSet('bh_site_theme', t); showTheme(); });
+  showTheme();
+
+  function bhLoginKey(pw, salt, iter) {
+    return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); });
+  }
+  function start() {
+    try { stored = JSON.parse(lsGet(KEY_STORE) || 'null'); } catch (e) { stored = null; }
+    if (!stored || !stored.priv || !stored.kdf) { show('vNoKey'); return; }
+    txt($('fpLock'), stored.kid); show('vUnlock'); setTimeout(function () { try { $('ulPw').focus(); } catch (e) {} }, 50);
+  }
+  function doUnlock() {
+    var pw = $('ulPw').value; if (!pw) return; $('ulBtn').disabled = true; txt($('ulMsg'), 'Unlocking…');
+    bhLoginKey(pw, L.unb64(stored.kdf.salt), stored.kdf.iter)
+      .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: L.unb64(stored.iv), additionalData: enc.encode('bridgehead-scan-key|' + stored.kid) }, k, L.unb64(stored.priv)); })
+      .then(function (pk) { return crypto.subtle.importKey('pkcs8', pk, RSA, false, ['unwrapKey']); })
+      .then(function (k) { priv = k; $('ulPw').value = ''; txt($('ulMsg'), ''); txt($('fpIn'), 'Key ' + stored.kid); openInbox(); })
+      .catch(function () { txt($('ulMsg'), 'That passphrase didn’t open the key.'); })
+      .then(function () { $('ulBtn').disabled = false; });
+  }
+  $('ulBtn').addEventListener('click', doUnlock);
+  $('ulPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doUnlock(); });
+  $('lockBtn').addEventListener('click', function () { priv = null; urls.forEach(URL.revokeObjectURL); urls = []; $('list').innerHTML = ''; start(); });
+  $('refresh').addEventListener('click', loadList);
+
+  function api(body) {
+    var ctl = null; try { ctl = new AbortController(); } catch (e) {}
+    var t = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} }, 90000);
+    return fetch(PORTAL_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) { clearTimeout(t); return j || {}; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function aSess() { return lsGet('bh_admin_s'); }
+  function openInbox() { if (!aSess()) { show('vSign'); return; } show('vInbox'); loadList(); }
+  function audioBlob(o) { var u = L.unb64(o.audio); return new Blob([u], { type: (o.mime || 'audio/webm').split(';')[0] }); }
+  function download(blob, name) { var u = URL.createObjectURL(blob), a = mk('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 8000); }
+
+  function loadList() {
+    var box = $('list'); box.innerHTML = ''; txt($('inMsg'), 'Loading…');
+    api({ action: 'admin_vms', s: aSess() }).then(function (d) {
+      if (!d.ok) { if (d.error === 'signed out') { show('vSign'); return; } throw 0; }
+      var rows = d.messages || [];
+      txt($('inMsg'), rows.length ? rows.length + ' message' + (rows.length > 1 ? 's' : '') + ', newest first.' : 'No messages right now.');
+      rows.forEach(function (r) {
+        var row = mk('div', 'r'), hd = mk('div', 'hd'), left = mk('div');
+        left.appendChild(mk('b', '', r.received));
+        left.appendChild(mk('div', 'note', r.fromLabel + ' · about ' + R.clock((r.secs || 0) * 1000) + ' · deletes ' + r.deleteAfter + (r.kid && r.kid !== stored.kid ? ' · locked to a different key' : '')));
+        hd.appendChild(left);
+        var bt = mk('div', 'btns'), op = mk('button', 'btn sm p', 'Open'), del = mk('button', 'btn sm bad', 'Delete');
+        op.type = del.type = 'button'; bt.appendChild(op); bt.appendChild(del); hd.appendChild(bt); row.appendChild(hd);
+        var body = mk('div'); row.appendChild(body);
+        op.addEventListener('click', function () {
+          op.disabled = true; txt(op, 'Opening…');
+          api({ action: 'admin_vm_get', s: aSess(), id: r.id }).then(function (g) { if (!g.ok) throw 0; return L.unlock(g.data, priv); }).then(function (o) {
+            body.innerHTML = '';
+            var b = audioBlob(o), u = URL.createObjectURL(b); urls.push(u);
+            var a = mk('audio'); a.controls = true; a.src = u; body.appendChild(a);
+            body.appendChild(mk('div', '', 'Name: ' + (o.name || '(not given)')));
+            body.appendChild(mk('div', '', 'Reach them: ' + (o.contact || '(not given)')));
+            var dl = mk('button', 'btn sm', 'Download audio'); dl.type = 'button'; dl.style.marginTop = '8px';
+            dl.addEventListener('click', function () { download(b, R.fileName(Date.parse(o.created) || Date.now(), 'Voicemail ' + (o.name || r.fromLabel), R.extFor(o.mime))); });
+            body.appendChild(dl);
+            op.classList.add('hide');
+          }).catch(function () { alert('Could not open that message. It may be locked to a different key, or already deleted.'); txt(op, 'Open'); op.disabled = false; });
+        });
+        del.addEventListener('click', function () {
+          if (!confirm('Delete this voice message now? This can’t be undone.')) return;
+          del.disabled = true; api({ action: 'admin_vm_delete', s: aSess(), id: r.id }).then(function () { loadList(); }, function () { del.disabled = false; });
+        });
+        box.appendChild(row);
+      });
+    }).catch(function () { txt($('inMsg'), 'Could not reach the voicemail service.'); });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

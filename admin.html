@@ -154,6 +154,11 @@ dd{margin:2px 0 0;white-space:pre-line}
     </div>
     <section class="card"><ul class="list" id="cList"></ul></section>
     <p class="note" id="listNote">Add or pause clients on the Clients tab of the Bridgehead Clients Sheet.</p>
+    <section class="card" id="ownCard" aria-labelledby="ownH">
+      <h2 id="ownH" style="font-size:20px">Clients with their own portal</h2>
+      <p class="note" style="margin:0 0 4px">These consulting clients have a portal on their own site, with its own sign-in and Sheet. They don't sign in here.</p>
+      <ul class="list" id="ownList"></ul>
+    </section>
   </div>
 
   <!-- one client -->
@@ -199,6 +204,9 @@ dd{margin:2px 0 0;white-space:pre-line}
 <script>
 /* ===== Owner settings: change this line only ===== */
 var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';   /* same Apps Script web app URL as portal.html (ends in /exec). Blank = admin sign-in stays closed. */
+var OWN_PORTALS = [   /* consulting clients whose portal lives on their own site. Add a line per client. */
+  { name: 'Chameleon Studios', note: 'Test client. Trip-photo apparel and gifts on Etsy and Printify.', admin: 'https://globalnomad.app/portal/admin/', sample: 'https://globalnomad.app/portal/?demo=1', since: 'Dec 2026' }
+];
 /* ================================================= */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -429,6 +437,23 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
     if (s) api({ action: 'signout', s: s }).catch(function () {});
     show('vAsk');
   });
+
+  /* ---------- clients with their own portal ---------- */
+  (function () {
+    var box = $('ownList'), ok = /^https:\/\/[^\s<>"']+$/;
+    var list = Array.isArray(OWN_PORTALS) ? OWN_PORTALS : [];
+    if (!list.length) { $('ownCard').classList.add('hide'); return; }
+    list.forEach(function (c) {
+      var li = mk('li'); li.style.padding = '12px 2px';
+      li.appendChild(mk('b', '', c.name));
+      if (c.note) li.appendChild(mk('span', 'sub', c.note + (c.since ? ' · since ' + c.since : '')));
+      var ch = mk('div', 'chips');
+      ch.appendChild(mk('span', 'chip', 'Consulting'));
+      if (c.admin && ok.test(c.admin)) { var a = mk('a', 'btn sm', 'Their portal admin'); a.href = c.admin; a.target = '_blank'; a.rel = 'noopener noreferrer'; ch.appendChild(a); }
+      if (c.sample && ok.test(c.sample)) { var b = mk('a', 'btn sm', 'See a sample client page'); b.href = c.sample; b.target = '_blank'; b.rel = 'noopener noreferrer'; ch.appendChild(b); }
+      li.appendChild(ch); box.appendChild(li);
+    });
+  })();
 
   /* ---------- start ---------- */
   var q = '';
