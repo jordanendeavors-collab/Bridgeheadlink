@@ -105,6 +105,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     <div class="card hide" id="liveCard">
       <h2>Words so far</h2>
       <div class="live" id="live" aria-live="polite"></div>
+      <p class="warn hide" id="liveErr" role="status" style="margin:10px 0 0"></p>
     </div>
     <div class="card hide" id="doneCard">
       <h2 id="doneName"></h2>
@@ -223,7 +224,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     $('label').disabled = on; $('optMusic').disabled = on; $('optWords').disabled = on || !canWords;
   }
   function startRec() {
-    $('doneCard').classList.add('hide'); txt($('recMsg'), ''); liveLines = []; interim = '';
+    $('doneCard').classList.add('hide'); txt($('recMsg'), ''); liveLines = []; interim = ''; $('liveErr').classList.add('hide'); txt($('liveErr'), '');
     rec = R.create({
       keep: true, label: $('label').value, raw: $('optMusic').checked, source: 'recorder',
       onState: setBtn,
@@ -239,7 +240,10 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
         dic = R.dictation({
           onFinal: function (t) { var at = rec ? rec.elapsed() : 0; liveLines.push({ t: at, text: t }); if (rec) rec.addWords(t, at); interim = ''; paintLive(); },
           onInterim: function (t) { interim = t; paintLive(); },
-          onError: function (m) { txt($('recMsg'), m + ' The audio keeps recording.'); }
+          onError: function (m) {
+            txt($('liveErr'), m + ' The audio keeps recording. For words on this phone, use the Dictate tab (words only, no audio), or share this recording to your Drive folder and ask Claude for the words.');
+            $('liveErr').classList.remove('hide');
+          }
         });
         dic.start();
       } else $('liveCard').classList.add('hide');

@@ -330,7 +330,9 @@
   function dictation(o) {
     o = o || {};
     var SR = root.SpeechRecognition || root.webkitSpeechRecognition, r = null, want = false, self = { supported: !!SR, on: false };
+    var gotWords = false, quickEnds = 0, startedAt = 0, told = false;
     function emit(n, a) { try { if (typeof o[n] === 'function') o[n](a); } catch (e) {} }
+    function fail(m) { if (told) return; told = true; emit('onError', m); }
     function make() {
       r = new SR(); r.lang = o.lang || navigator.language || 'en-US'; r.continuous = true; r.interimResults = true;
       r.onresult = function (ev) {
@@ -338,19 +340,31 @@
         for (var i = ev.resultIndex; i < ev.results.length; i++) {
           var res = ev.results[i], txt = res[0] && res[0].transcript;
           if (!txt) continue;
+          gotWords = true;
           if (res.isFinal) emit('onFinal', txt.trim()); else interim += txt;
         }
         emit('onInterim', interim);
       };
       r.onerror = function (e) {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { want = false; emit('onError', 'Speech to text is turned off for this site or this browser.'); }
-        else if (e.error === 'network') emit('onError', 'Speech to text needs a connection in this browser.');
+        var c = e && e.error;
+        if (c === 'not-allowed' || c === 'service-not-allowed') { want = false; fail('Speech to text is turned off for this site or this browser.'); }
+        else if (c === 'network') fail('Speech to text needs a connection in this browser.');
+        else if (c === 'audio-capture') { want = false; fail('The microphone is busy with the recording, so this phone can’t make live words at the same time.'); }
+        else if (c === 'language-not-supported') { want = false; fail('Speech to text doesn’t support this phone’s language setting.'); }
       };
-      r.onend = function () { self.on = false; emit('onState', 'off'); if (want) setTimeout(function () { if (want) go(); }, 250); };
+      r.onend = function () {
+        self.on = false; emit('onState', 'off');
+        if (!want) return;
+        // keeps ending at once with no words: the phone can't share the mic, so stop retrying
+        if (!gotWords && Date.now() - startedAt < 1500) quickEnds++; else quickEnds = 0;
+        if (quickEnds >= 4) { want = false; fail('This phone stopped live words straight away, most likely because the recording is using the microphone.'); return; }
+        setTimeout(function () { if (want) go(); }, 250);
+      };
     }
-    function go() { try { if (!r) make(); r.start(); self.on = true; emit('onState', 'on'); } catch (e) {} }
-    self.start = function () { if (!SR) { emit('onError', 'This browser has no built-in speech to text. Safari on iPhone and Chrome both do.'); return false; } want = true; go(); return true; };
+    function go() { try { if (!r) make(); startedAt = Date.now(); r.start(); self.on = true; emit('onState', 'on'); } catch (e) {} }
+    self.start = function () { if (!SR) { fail('This browser has no built-in speech to text. Safari on iPhone and Chrome both do.'); return false; } want = true; told = false; quickEnds = 0; go(); return true; };
     self.stop = function () { want = false; try { if (r) r.stop(); } catch (e) {} emit('onInterim', ''); };
+    self.heard = function () { return gotWords; };
     return self;
   }
 
