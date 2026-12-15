@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Bridgehead · Scan</title>
@@ -175,11 +175,17 @@ input[type=range]{width:100%}
       <input type="text" id="label" maxlength="120" placeholder="For example: phone bill, point of sale screen">
       <label for="noteIn">Anything Wayne should know (optional)</label>
       <textarea id="noteIn" maxlength="2000" rows="3"></textarea>
-      <label for="days">Delete it from Bridgehead after</label>
-      <select id="days"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option></select>
-      <div class="warn" style="margin-top:12px">Your phone locks this file with AES-256 before it uploads. The copy that’s stored can only be opened with Wayne’s private key. Please don’t send full card numbers, Social Security numbers or passwords. Cover them before you snap, or use Black out on the page.</div>
+      <div id="fromWrap" class="hide"><label for="fromIn">Your name or business</label>
+      <input type="text" id="fromIn" maxlength="120" autocomplete="organization" placeholder="So Wayne knows who sent it"></div>
+      <div id="daysWrap"><label for="days">Delete it from Bridgehead after</label>
+      <select id="days"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option></select></div>
+      <div class="warn" style="margin-top:12px" id="sendWarn">Your phone locks this file with AES-256 before it uploads. The copy that’s stored can only be opened with Wayne’s private key. Please don’t send full card numbers, Social Security numbers or passwords. Cover them before you snap, or use Black out on the page.</div>
       <div style="margin-top:12px"><button class="btn p big" type="button" id="sendBtn" disabled>Lock and send</button></div>
       <p class="note" id="sendMsg" aria-live="polite"></p>
+      <div id="fileOut" class="hide" style="margin-top:8px">
+        <div class="btns"><button class="btn p big hide" type="button" id="shareFile">Send it to Wayne</button><button class="btn" type="button" id="saveFile">Save the locked file</button></div>
+        <p class="note" id="fileNote">Send it by iMessage, email or AirDrop. It’s scrambled, so whoever carries it can’t read it. Plain green-bubble texts may be too small for it; use email if a text won’t go.</p>
+      </div>
       <div class="btns" style="margin-top:6px"><button class="btn sm" type="button" id="saveCopy" disabled>Save an unlocked copy to this phone</button><button class="btn sm" type="button" id="startOver">Start over</button></div>
       <div id="demoOut" class="hide" style="margin-top:12px">
         <div class="warn">Practice: here’s what got locked. The scrambled file is what Bridgehead would store.</div>
@@ -251,7 +257,8 @@ input[type=range]{width:100%}
 <script>
 /* ===== Owner settings: change these lines only ===== */
 var OWNER_EMAIL = 'bridgeheadlink@gmail.com';
-var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';
+var PORTAL_ENDPOINT = '';      /* blank = send by file: no server, no Google. The client's phone locks the scan into one file and shares it to Wayne (text, email, AirDrop). */
+var SEND_BY_FILE = !PORTAL_ENDPOINT;
 var SCAN_OPEN = false;          /* stays false until the privacy notice covers scans. false = page shows "not open yet". */
 var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.com/scan-inbox (the long line starting {"kty":"RSA"). Blank = closed. */
 /* =================================================== */
@@ -754,7 +761,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
     });
   }
   function flushQueue(byHand) {
-    if (DEMO || qBusy || !sess()) return Promise.resolve();
+    if (DEMO || SEND_BY_FILE || qBusy || !sess()) return Promise.resolve();
     if (navigator.onLine === false) { if (byHand) txt($('queueMsg'), 'Still no signal. It will send when signal comes back.'); return Promise.resolve(); }
     qBusy = true;
     return qAll().then(function (items) {
@@ -777,15 +784,24 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   $('sendBtn').addEventListener('click', function () {
     if (!pages.length || sending) return;
     if (!$('label').value.trim()) { $('label').focus(); txt($('sendMsg'), 'Give it a short name first, like “phone bill”.'); return; }
+    if (SEND_BY_FILE && !DEMO && !$('fromIn').value.trim()) { $('fromIn').focus(); txt($('sendMsg'), 'Add your name or business so Wayne knows who it’s from.'); return; }
+    $('fileOut').classList.add('hide'); lastFile = null;
     sending = true; drawPages(); var b = this; txt(b, 'Locking…');
     pageJpegs().then(function (j) {
-      var bundle = { v: 1, label: $('label').value.trim().slice(0, 120), note: $('noteIn').value.trim().slice(0, 2000), kind: pages.some(function (p) { return p.kind === 'scr'; }) ? (pages.every(function (p) { return p.kind === 'scr'; }) ? 'screen' : 'mixed') : 'document',
+      var bundle = { v: 1, from: SEND_BY_FILE ? $('fromIn').value.trim().slice(0, 120) : '', label: $('label').value.trim().slice(0, 120), note: $('noteIn').value.trim().slice(0, 2000), kind: pages.some(function (p) { return p.kind === 'scr'; }) ? (pages.every(function (p) { return p.kind === 'scr'; }) ? 'screen' : 'mixed') : 'document',
         created: new Date().toISOString(), pages: j.map(function (x, i) { return { w: x.w, h: x.h, kind: pages[i].kind, signed: !!pages[i].sig, jpg: b64(x.bytes) }; }),
         text: ocrDone ? $('ocrText').value.slice(0, 200000) : '', tools: tools.map(function (t) { return { name: t.n, type: t.c, how: t.how, confirmed: !!t.on }; }) };
       return lockBundle(bundle).then(function (locked) { lastLocked = locked; return { locked: locked, bundle: bundle }; });
     }).then(function (r) {
       if (DEMO) { txt($('sendMsg'), 'Locked on this phone (' + Math.round(r.locked.length / 1024) + ' KB). Practice mode, so nothing was sent.'); $('demoOut').classList.remove('hide'); txt($('demoPeek'), r.locked.slice(0, 260) + '…'); return; }
       if (r.locked.length > 15 * 1024 * 1024) throw new Error('big');
+      if (SEND_BY_FILE) {
+        // no server: hand the locked file to the phone's share sheet. A fresh tap is needed to share, so show the button now.
+        lastFile = new File([r.locked], lockedName(), { type: 'text/plain' });
+        $('fileOut').classList.remove('hide'); $('shareFile').classList.toggle('hide', !canShareLocked(lastFile));
+        txt($('sendMsg'), 'Locked on this phone (' + Math.round(r.locked.length / 1024) + ' KB). Now send it to Wayne. Only his key can open it.');
+        resetAll(true); return;
+      }
       var item = { id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), created: new Date().toISOString(), kind: r.bundle.kind, pages: r.bundle.pages.length, days: Number($('days').value), data: r.locked };
       function keepForLater() {
         return qAdd(item).then(function () { txt($('sendMsg'), 'No signal, so it is locked and saved on this phone. It sends by itself when signal comes back and Scan is open.'); resetAll(true); drawQueue(); },
@@ -799,8 +815,17 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
         else txt($('sendMsg'), d.error === 'busy' ? 'Lots of uploads this hour. Try again later.' : d.error === 'too big' ? 'That is too big for one send. Send fewer pages at a time.' : 'Could not send. Try again.');
       }, function () { return keepForLater(); });
     }).catch(function (e) { txt($('sendMsg'), e && e.message === 'big' ? 'That is too big for one send. Send fewer pages at a time.' : 'Could not lock or send. Check your signal and try again.'); })
-      .then(function () { sending = false; txt(b, 'Lock and send'); drawPages(); });
+      .then(function () { sending = false; txt(b, DEMO ? 'Lock (practice)' : SEND_BY_FILE ? 'Lock it' : 'Lock and send'); drawPages(); });
   });
+  var lastFile = null;
+  function lockedName() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return 'Bridgehead locked scan ' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + z(d.getMinutes()) + '.txt'; }
+  function canShareLocked(f) { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
+  $('shareFile').addEventListener('click', function () {
+    if (!lastFile) return;
+    navigator.share({ files: [lastFile], title: 'Locked scan for Wayne', text: 'Locked Bridgehead scan. Only Wayne can open it.' })
+      .then(function () { txt($('sendMsg'), 'Handed to your phone to send. If it went, you’re done. You can Save the locked file too, in case.'); }, function (e) { if (e && e.name === 'AbortError') return; txt($('sendMsg'), 'Your phone would not share it. Tap Save the locked file, then attach it to an email to Wayne.'); });
+  });
+  $('saveFile').addEventListener('click', function () { if (lastFile) download(lastFile, lastFile.name, 'text/plain'); });
   $('dlLocked').addEventListener('click', function () { if (lastLocked) download(enc.encode(lastLocked), fileName('.bhscan'), 'application/json'); });
   $('demoOpen').addEventListener('click', function () {
     if (!lastLocked || !demoPriv) return;
@@ -812,7 +837,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
 
   /* ---------- your uploads ---------- */
   function loadMine() {
-    if (DEMO) return;
+    if (DEMO || SEND_BY_FILE) return;
     api({ action: 'scan_mine', s: sess() }).then(function (d) {
       if (!d.ok) return; var box = $('mine'); box.innerHTML = ''; $('mineCard').classList.toggle('hide', !(d.scans || []).length);
       (d.scans || []).forEach(function (r) { var row = mk('div', 'r'); row.appendChild(mk('span', '', r.uploaded + ' · ' + r.pages + ' page' + (r.pages == 1 ? '' : 's') + ' · ' + r.kind + ' · deletes ' + r.deleteAfter));
@@ -837,6 +862,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/scan-sw.js', { scope: '/scan' }).catch(function () {}); } catch (e) {} }
   if (!(window.crypto && crypto.subtle)) { show('vOff'); txt(document.querySelector('#vOff p'), 'This browser can’t lock files. Open the page in Safari or Chrome over https.'); return; }
   if (MINE) { startMine(); return; }
+  if (SEND_BY_FILE) { $('fromWrap').classList.remove('hide'); $('daysWrap').classList.add('hide'); txt($('sendWarn'), 'Your phone locks this file with AES-256 before you send it. It goes straight from you to Wayne; no server or cloud keeps a copy, and only Wayne’s key can open it. Please don’t send full card numbers, Social Security numbers or passwords. Cover them before you snap, or use Black out on the page.'); txt($('sendBtn'), 'Lock it'); }
   if (DEMO) {
     $('demoBar').classList.remove('hide'); show('vApp'); txt($('sendBtn'), 'Lock (practice)');
     crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['wrapKey', 'unwrapKey']).then(function (kp) {
@@ -844,7 +870,12 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
     return;
   }
   var jwk = null; try { jwk = SCAN_PUBLIC_KEY ? JSON.parse(SCAN_PUBLIC_KEY) : null; } catch (e) { jwk = null; }
-  if (!SCAN_OPEN || !jwk || !PORTAL_ENDPOINT) { if (asApp && lsGet('bh_scan_mine')) { startMine(); return; } show('vOff'); return; }
+  if (!SCAN_OPEN || !jwk) { if (asApp && lsGet('bh_scan_mine')) { startMine(); return; } show('vOff'); return; }
+  if (SEND_BY_FILE) {
+    loadPub(jwk).then(function () { show('vApp'); txt($('hello'), 'Take pictures of papers or of the screens you work on. Your phone locks them into one file, and you send it to Wayne yourself. Nothing goes to a server.'); })
+      .catch(function () { show('vOff'); txt(document.querySelector('#vOff p'), 'This phone could not load the lock key. Try again in Safari or Chrome.'); });
+    return;
+  }
   loadPub(jwk).then(function () {
     if (!sess()) { show('vSign'); return; }
     return api({ action: 'me', s: sess() }).then(function (d) {

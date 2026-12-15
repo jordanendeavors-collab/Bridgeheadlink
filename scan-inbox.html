@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Bridgehead · Scan inbox</title>
@@ -107,7 +107,7 @@ footer{max-width:860px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:
       <div class="btns" style="justify-content:space-between;align-items:center"><h1 style="margin:0">Client scans</h1><span><span class="chip" id="fpIn"></span> <button class="btn sm" type="button" id="lockBtn">Lock</button></span></div>
       <p class="note" id="inMsg">Loading…</p>
       <div class="rows" id="list"></div>
-      <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" id="refresh">Refresh</button><label class="btn sm" style="margin:0;color:var(--ink)">Open a locked file from this device<input type="file" id="localFile" accept=".bhscan,.json,application/json" class="hide"></label></div>
+      <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" id="refresh">Refresh</button><button class="btn sm p hide" type="button" id="openShared">Open the shared file</button><label class="btn sm" style="margin:0;color:var(--ink)">Open a locked file from this device<input type="file" id="localFile" accept=".txt,text/plain,.bhscan,.json,application/json" class="hide"></label></div>
     </section>
     <section class="card hide" id="view">
       <div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0" id="vwTitle"></h2><button class="btn sm" type="button" id="vwClose">Close</button></div>
@@ -126,7 +126,7 @@ footer{max-width:860px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:
     <p>The inbox list comes from your admin sign-in. Sign in on the admin page, then come back.</p>
     <a class="btn p" href="/admin">Go to admin sign-in</a>
     <p class="note" style="margin-top:10px">You can still open a locked file you saved on this device:</p>
-    <label class="btn sm" style="margin:0;color:var(--ink)">Open a locked file<input type="file" id="localFile2" accept=".bhscan,.json,application/json" class="hide"></label>
+    <label class="btn sm" style="margin:0;color:var(--ink)">Open a locked file<input type="file" id="localFile2" accept=".txt,text/plain,.bhscan,.json,application/json" class="hide"></label>
   </section>
   <section class="card hide" id="installCard">
     <h2>Put the inbox on your home screen</h2>
@@ -135,11 +135,11 @@ footer{max-width:860px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:
     <p><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Install app</b>. <button class="btn sm hide" type="button" id="installBtn">Install now</button></p>
   </section>
 </main>
-<footer>Scans are locked on the client’s phone before upload (RSA-OAEP 4096 + AES-256-GCM). The private key never leaves this device unlocked. <a href="/scan">Client scan page</a></footer>
+<footer>Scans are locked on the client’s phone before they send them (RSA-OAEP 4096 + AES-256-GCM). The private key never leaves this device unlocked. <a href="/scan">Client scan page</a></footer>
 
 <script>
 /* ===== Owner settings ===== */
-var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';
+var PORTAL_ENDPOINT = '';      /* blank = send by file: clients send you the locked file themselves. No server, no Google. */
 /* ========================== */
 (function () {
   'use strict';
@@ -233,7 +233,30 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
   function aSess() { return lsGet('bh_admin_s'); }
 
   /* inbox */
-  function openInbox() { if (!aSess()) { show('vSign'); return; } show('vInbox'); loadList(); }
+  function openInbox() {
+    if (!PORTAL_ENDPOINT) {
+      // send by file: no list from any server. Clients text, email or AirDrop you the locked file.
+      show('vInbox'); $('refresh').classList.add('hide'); $('list').innerHTML = '';
+      txt($('inMsg'), 'Clients send you a locked file named “Bridgehead locked scan …” by text, email or AirDrop. Save it to your phone, then tap Open a locked file. Nothing is kept here; delete the message or file when you’re done.');
+      return checkShared();
+    }
+    if (!aSess()) { show('vSign'); return; } show('vInbox'); loadList();
+  }
+  /* Android: a locked file shared straight to the installed Scan Inbox app waits here (on this phone only) until you unlock */
+  var SHARED = 'bh-scan-inbox-shared', SHARED_KEY = '/scan-inbox/shared-file';
+  function checkShared() {
+    if (!('caches' in window)) return;
+    return caches.open(SHARED).then(function (c) { return c.match(SHARED_KEY); }).then(function (r) {
+      if (!r) return; $('openShared').classList.remove('hide');
+      txt($('inMsg'), 'A locked file was shared to Scan Inbox. Tap Open the shared file.');
+    }).catch(function () {});
+  }
+  $('openShared').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    caches.open(SHARED).then(function (c) { return c.match(SHARED_KEY).then(function (r) { if (!r) throw 0; return r.text(); }).then(function (t) {
+      return openLocked(t, 'shared file').then(function () { return c.delete(SHARED_KEY); }).then(function () { b.classList.add('hide'); try { history.replaceState(null, '', '/scan-inbox'); } catch (e) {} });
+    }); }).catch(function () { alert('That shared file didn’t open with your key.'); }).then(function () { b.disabled = false; });
+  });
   function loadList() {
     txt($('inMsg'), 'Loading…'); var box = $('list'); box.innerHTML = '';
     api({ action: 'admin_scans', s: aSess() }).then(function (d) {
@@ -267,7 +290,8 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
   }
   function openLocked(str, from) {
     return unlockBundle(str).then(function (o) {
-      shown = o; shownFrom = from; $('view').classList.remove('hide');
+      if (o.from) from = 'From ' + o.from + ' (as they typed it)';
+      shown = o; shownFrom = o.from || from; $('view').classList.remove('hide');
       txt($('vwTitle'), o.label || 'Scan'); txt($('vwMeta'), from + ' · ' + (o.created || '').replace('T', ' ').slice(0, 16) + ' UTC · ' + o.kind + ' · ' + o.pages.length + ' page(s)' + (o.pages.some(function (p) { return p.signed; }) ? ' · has a signature added on the phone' : ''));
       $('vwNote').classList.toggle('hide', !o.note); txt($('vwNote'), o.note ? 'Their note: ' + o.note : '');
       var tb = $('vwTools').querySelector('tbody'); tb.innerHTML = '';
