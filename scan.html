@@ -88,17 +88,18 @@ input[type=range]{width:100%}
     <h1>Scanning isn’t open yet</h1>
     <p>Wayne will tell you when it is. Until then, email <a id="offMail" href="#">Bridgehead</a> with any questions.</p>
     <p class="note">Want to see how it works? <a href="?demo=1">Open practice mode</a>. Nothing leaves your phone there.</p>
+    <p class="note">Just scanning your own papers? <a href="?mine=1">Open My papers</a>. They stay on your phone and nothing is uploaded.</p>
   </section>
   <section class="card hide" id="vSign">
     <h1>Sign in first</h1>
     <p>Scans go to your private Bridgehead page, so sign in there, then come back.</p>
     <a class="btn p big" href="/portal">Go to my client page</a>
-    <p class="note">Want to try it first? <a href="?demo=1">Open practice mode</a>.</p>
+    <p class="note">Want to try it first? <a href="?demo=1">Open practice mode</a>. Scanning your own papers? <a href="?mine=1">Open My papers</a>.</p>
   </section>
 
   <div id="vApp" class="hide">
     <section class="card">
-      <h1>Snap it, lock it, send it</h1>
+      <h1 id="appH1">Snap it, lock it, send it</h1>
       <p id="hello">Take pictures of papers or of the screens you work on. Your phone locks each file before it leaves, and only Wayne can unlock it.</p>
       <div class="seg" role="group" aria-label="What are you capturing">
         <button type="button" id="mDoc" aria-pressed="true">📄 Paper document</button>
@@ -155,7 +156,7 @@ input[type=range]{width:100%}
 
     <section class="card">
       <h2>2 · Read the words (optional)</h2>
-      <p class="note">Your phone reads the text so Wayne can search it. This happens on the phone. The first time takes a minute to set up.</p>
+      <p class="note" id="ocrNote">Your phone reads the text so Wayne can search it. This happens on the phone. The first time takes a minute to set up.</p>
       <button class="btn" type="button" id="ocrBtn" disabled>Read text on my pages</button>
       <div id="ocrProg" class="hide" style="margin-top:10px"><div class="bar"><i id="ocrBar"></i></div><p class="note" id="ocrMsg"></p></div>
       <div id="ocrOut" class="hide"><label for="ocrText">Text found (fix anything that reads wrong)</label><textarea id="ocrText" rows="6"></textarea></div>
@@ -168,7 +169,7 @@ input[type=range]{width:100%}
       <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="toolAdd" placeholder="Add a tool, like QuickBooks or a phone app"><button class="btn sm" type="button" id="toolAddBtn">Add</button></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="sendCard">
       <h2>4 · Send it</h2>
       <label for="label">What is this?</label>
       <input type="text" id="label" maxlength="120" placeholder="For example: phone bill, point of sale screen">
@@ -187,6 +188,40 @@ input[type=range]{width:100%}
       </div>
     </section>
 
+    <!-- My papers: your own scans, kept only on this phone -->
+    <section class="card hide" id="saveCard">
+      <h2>3 · Save it</h2>
+      <label for="mName">Name</label>
+      <input type="text" id="mName" maxlength="120" placeholder="For example: car title, lease page 3">
+      <div class="btns" style="margin-top:12px">
+        <button class="btn p" type="button" id="mKeep" disabled>Keep in My papers</button>
+        <button class="btn" type="button" id="mPdf" disabled>Save PDF to this phone</button>
+        <button class="btn hide" type="button" id="mShare" disabled>Share or save to Files</button>
+      </div>
+      <p class="note" id="mMsg" aria-live="polite"></p>
+      <p class="note">Nothing here is uploaded to Bridgehead. Keep in My papers stores it locked on this phone. Save PDF and Share make a normal, unlocked copy that goes wherever you put it.</p>
+      <button class="btn sm" type="button" id="mOver">Start over</button>
+    </section>
+
+    <section class="card hide" id="libCard">
+      <h2>My papers on this phone</h2>
+      <div id="libLocked">
+        <p class="note" id="libLead" style="margin-top:0"></p>
+        <label for="libPass">Bridgehead Login passphrase</label>
+        <input type="password" id="libPass" autocomplete="current-password">
+        <div id="libNewWrap" class="hide"><label for="libPass2">Type it again</label><input type="password" id="libPass2" autocomplete="new-password"></div>
+        <div class="btns" style="margin-top:12px"><button class="btn p" type="button" id="libUnlock">Unlock</button></div>
+        <p class="note" id="libMsg" aria-live="polite"></p>
+        <button class="btn sm hide" type="button" id="libErase">Forgot it? Erase My papers</button>
+      </div>
+      <div id="libOpen" class="hide">
+        <input type="search" id="libFind" placeholder="Find by name or by words on the page" aria-label="Find in My papers">
+        <div class="rows" id="libRows"></div>
+        <p class="note" id="libNote" aria-live="polite"></p>
+        <button class="btn sm" type="button" id="libLock">Lock now</button>
+      </div>
+    </section>
+
     <section class="card hide" id="queueCard">
       <h2>Waiting to send</h2>
       <p class="note" style="margin-top:0">Already locked on this phone. They send by themselves when you have signal and Scan is open.</p>
@@ -196,7 +231,7 @@ input[type=range]{width:100%}
 
     <section class="card hide" id="installCard">
       <h2>Put Scan on your home screen</h2>
-      <p class="note" style="margin-top:0">One tap opens it straight to the camera next time, even with no signal. Sending still needs signal.</p>
+      <p class="note" style="margin-top:0" id="installNote">One tap opens it straight to the camera next time, even with no signal. Sending still needs signal.</p>
       <p><b>iPhone:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>. The home-screen app keeps its own storage, so sign in once inside the app.</p>
       <p><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>. <button class="btn sm hide" type="button" id="installBtn">Install now</button></p>
     </section>
@@ -210,7 +245,7 @@ input[type=range]{width:100%}
 </main>
 
 <footer>
-  <nav><a href="/portal">My client page</a><a href="/privacy">Privacy notice</a><a href="/terms">Terms</a><a href="?demo=1">Practice mode</a></nav>
+  <nav><a href="/portal">My client page</a><a href="/privacy">Privacy notice</a><a href="/terms">Terms</a><a href="?demo=1">Practice mode</a><a href="?mine=1">My papers</a></nav>
 </footer>
 
 <script>
@@ -224,6 +259,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var DEMO = /[?&]demo=1\b/.test(location.search);
+  var MINE = /[?&]mine=1\b/.test(location.search);
   var MAX_PAGES = 20, MAX_SIDE = 2400, OUT_SIDE = 2000;
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
@@ -300,7 +336,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   }
   function addFiles(list) {
     var files = Array.prototype.slice.call(list || []).slice(0, MAX_PAGES - pages.length);
-    if (!files.length) { if (pages.length >= MAX_PAGES) alert('20 pages is the most per send. Send these, then start a new one.'); return; }
+    if (!files.length) { if (pages.length >= MAX_PAGES) alert(MINE ? '20 pages is the most at once. Save these, then start a new one.' : '20 pages is the most per send. Send these, then start a new one.'); return; }
     var chain = Promise.resolve();
     files.forEach(function (f) {
       chain = chain.then(function () { return loadFile(f); }).then(function (cv) {
@@ -409,8 +445,8 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
     var box = $('pages'); box.innerHTML = '';
     pages.forEach(function (p, i) { var b = mk('button', 'pg'); b.type = 'button'; var im = mk('img'); im.alt = 'Page ' + (i + 1); im.src = thumb(p.out || p.src); b.appendChild(im);
       b.appendChild(mk('span', '', 'Page ' + (i + 1) + (p.kind === 'scr' ? ' · screen' : '') + (p.sig ? ' · signed' : ''))); b.addEventListener('click', function () { openEditor(i); }); box.appendChild(b); });
-    txt($('pagesNote'), pages.length ? pages.length + ' page' + (pages.length > 1 ? 's' : '') + '. Tap one to fix its edges or look.' : 'No pages yet. Up to 20 pages per send.');
-    var ready = pages.length > 0 && !sending; $('sendBtn').disabled = !ready; $('saveCopy').disabled = !ready; $('ocrBtn').disabled = !ready;
+    txt($('pagesNote'), pages.length ? pages.length + ' page' + (pages.length > 1 ? 's' : '') + '. Tap one to fix its edges or look.' : (MINE ? 'No pages yet. Up to 20 pages at a time.' : 'No pages yet. Up to 20 pages per send.'));
+    var ready = pages.length > 0 && !sending; $('sendBtn').disabled = !ready; $('saveCopy').disabled = !ready; $('ocrBtn').disabled = !ready; ['mKeep', 'mPdf', 'mShare'].forEach(function (id) { $(id).disabled = !ready; });
   }
 
   /* ---------- editor ---------- */
@@ -504,7 +540,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
       return chain;
     }).then(function () {
       $('ocrText').value = out.join('\n\n'); $('ocrOut').classList.remove('hide'); $('ocrBar').style.width = '100%'; txt($('ocrMsg'), 'Done. The words stay locked with your pages.'); ocrDone = true; suggestTools($('ocrText').value);
-    }).catch(function () { txt($('ocrMsg'), 'The reader could not start on this phone. You can type the main words below, or just send the pages.'); $('ocrOut').classList.remove('hide'); ocrDone = true; })
+    }).catch(function () { txt($('ocrMsg'), MINE ? 'The reader could not start on this phone. You can type the main words below, or just keep the pages.' : 'The reader could not start on this phone. You can type the main words below, or just send the pages.'); $('ocrOut').classList.remove('hide'); ocrDone = true; })
       .then(function () { b.disabled = pages.length === 0; });
   });
   $('ocrText').addEventListener('change', function () { suggestTools(this.value); });
@@ -573,6 +609,128 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   function download(bytes, name, type) { var u = URL.createObjectURL(new Blob([bytes], { type: type })), a = mk('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000); }
   function fileName(ext) { var l = ($('label').value || 'Bridgehead scan').replace(/[^\w \-]+/g, '').trim().slice(0, 60) || 'Bridgehead scan'; return l + ' ' + new Date().toISOString().slice(0, 10) + ext; }
   $('saveCopy').addEventListener('click', function () { pageJpegs().then(function (j) { download(makePdf(j), fileName('.pdf'), 'application/pdf'); }); });
+
+
+  /* ---------- My papers: your own scans, kept only on this phone ----------
+     Nothing here talks to Bridgehead. Each paper is stored in this phone's browser storage, locked
+     with AES-256-GCM. The key comes from the owner's Bridgehead Login passphrase (PBKDF2-SHA256,
+     600,000 rounds) and lives only in memory while My papers is unlocked. */
+  var LDB = 'bh_my_papers', LAAD = new TextEncoder().encode('bridgehead-my-papers-v1'), LCHECK = 'bridgehead-my-papers-ok';
+  var libKey = null, libRows = [], libIdle = null, LIB_IDLE_MS = 10 * 60 * 1000;
+  function lOpen() { return new Promise(function (ok, no) { try { var r = indexedDB.open(LDB, 1); r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('meta', { keyPath: 'k' }); d.createObjectStore('docs', { keyPath: 'id' }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; } catch (e) { no(e); } }); }
+  function lTx(store, mode, fn) { return lOpen().then(function (db) { return new Promise(function (ok, no) { var t = db.transaction(store, mode), st = t.objectStore(store), res; var q = fn(st); if (q) q.onsuccess = function () { res = q.result; }; t.oncomplete = function () { db.close(); ok(res); }; t.onerror = t.onabort = function () { db.close(); no(t.error); }; }); }); }
+  function lDerive(pass, salt) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); });
+  }
+  function lSeal(bytes, key) { var iv = crypto.getRandomValues(new Uint8Array(12)); return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: LAAD }, key || libKey, bytes).then(function (ct) { return { iv: iv, ct: new Uint8Array(ct) }; }); }
+  function lUnseal(box, key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.iv, additionalData: LAAD }, key || libKey, box.ct).then(function (pt) { return new Uint8Array(pt); }); }
+  function lGetLock() { return lTx('meta', 'readonly', function (st) { return st.get('lock'); }).catch(function () { return null; }); }
+  function lIdle() { clearTimeout(libIdle); if (libKey) libIdle = setTimeout(function () { libLockNow('Locked after 10 minutes with no taps.'); }, LIB_IDLE_MS); }
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (libKey) lIdle(); }, true); });
+  function libLockNow(why) { libKey = null; libRows = []; clearTimeout(libIdle); $('libRows').innerHTML = ''; libShow().then(function () { txt($('libMsg'), why || ''); }); }
+  function libShow() {
+    $('libCard').classList.remove('hide');
+    return lGetLock().then(function (lk) {
+      var first = !lk;
+      $('libLocked').classList.toggle('hide', !!libKey); $('libOpen').classList.toggle('hide', !libKey);
+      $('libNewWrap').classList.toggle('hide', !first); $('libErase').classList.toggle('hide', first);
+      $('libPass').setAttribute('autocomplete', first ? 'new-password' : 'current-password');
+      txt($('libUnlock'), first ? 'Set my passphrase' : 'Unlock');
+      txt($('libLead'), first ? 'Pick a Bridgehead Login passphrase of 12 characters or more. It locks every paper you keep here with AES-256. Nobody can reset it, Wayne included, so write it down somewhere safe.'
+        : 'Type your Bridgehead Login passphrase to open the papers kept on this phone.');
+      if (libKey) return libList();
+    });
+  }
+  $('libUnlock').addEventListener('click', function () {
+    var b = this, pass = $('libPass').value, pass2 = $('libPass2').value;
+    lGetLock().then(function (lk) {
+      if (!lk) {
+        if (pass.length < 12) { txt($('libMsg'), 'Use 12 characters or more. Four random words works well.'); return; }
+        if (pass !== pass2) { txt($('libMsg'), 'The two passphrases don’t match.'); return; }
+        b.disabled = true; txt(b, 'Locking…');
+        var salt = crypto.getRandomValues(new Uint8Array(16));
+        return lDerive(pass, salt).then(function (k) { return lSeal(new TextEncoder().encode(LCHECK), k).then(function (box) {
+          return lTx('meta', 'readwrite', function (st) { return st.put({ k: 'lock', v: 1, rounds: 600000, salt: salt, iv: box.iv, ct: box.ct }); }).then(function () { libKey = k; }); }); });
+      }
+      if (!pass) { txt($('libMsg'), 'Type your passphrase.'); return; }
+      b.disabled = true; txt(b, 'Unlocking…');
+      return lDerive(pass, lk.salt).then(function (k) {
+        return lUnseal({ iv: lk.iv, ct: lk.ct }, k).then(function (pt) { if (new TextDecoder().decode(pt) !== LCHECK) throw new Error('bad'); libKey = k; });
+      }).catch(function () { txt($('libMsg'), 'That passphrase doesn’t open My papers on this phone.'); });
+    }).then(function () {
+      b.disabled = false; $('libPass').value = ''; $('libPass2').value = '';
+      if (libKey) { txt($('libMsg'), ''); lIdle(); return libShow(); }
+      txt(b, $('libNewWrap').classList.contains('hide') ? 'Unlock' : 'Set my passphrase');
+    }, function () { b.disabled = false; txt($('libMsg'), 'This phone would not open its storage for My papers. Private browsing tabs can’t keep papers.'); });
+  });
+  $('libPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('libUnlock').click(); });
+  $('libLock').addEventListener('click', function () { libLockNow('Locked.'); });
+  $('libErase').addEventListener('click', function () {
+    if (!confirm('Erase every paper in My papers on this phone? Without the passphrase nobody can open them, and erased papers can’t be brought back.')) return;
+    libKey = null; libRows = [];
+    try { var r = indexedDB.deleteDatabase(LDB); r.onsuccess = r.onerror = r.onblocked = function () { libShow().then(function () { txt($('libMsg'), 'My papers is empty. Pick a new passphrase.'); }); }; } catch (e) {}
+  });
+  function libList() {
+    if (!libKey) return Promise.resolve();
+    return lTx('docs', 'readonly', function (st) { return st.getAll(); }).then(function (docs) {
+      return Promise.all((docs || []).map(function (d) { return lUnseal(d.m).then(function (pt) { var m = JSON.parse(new TextDecoder().decode(pt)); m.id = d.id; return m; }, function () { return null; }); }));
+    }).then(function (ms) { libRows = ms.filter(Boolean).sort(function (a, b) { return a.created < b.created ? 1 : -1; }); libDraw(); });
+  }
+  function libDraw() {
+    var box = $('libRows'), q = $('libFind').value.trim().toLowerCase(); box.innerHTML = '';
+    var hits = libRows.filter(function (m) { return !q || (m.name + ' ' + (m.text || '')).toLowerCase().indexOf(q) >= 0; });
+    txt($('libNote'), !libRows.length ? 'Nothing kept yet. Scan a paper above and tap Keep in My papers.' : q && !hits.length ? 'Nothing matches “' + q + '”.' : libRows.length + ' paper' + (libRows.length == 1 ? '' : 's') + ' on this phone.');
+    hits.forEach(function (m) {
+      var row = mk('div', 'r'); row.appendChild(mk('span', '', m.name + ' · ' + when(m.created) + ' · ' + m.pages + ' page' + (m.pages == 1 ? '' : 's')));
+      var op = mk('button', 'btn sm', 'Open'); op.type = 'button'; op.addEventListener('click', function () { libPdf(m.id).then(function (pdf) { download(pdf, safeName(m.name) + '.pdf', 'application/pdf'); }).catch(libFail); });
+      row.appendChild(op);
+      if (canShareFiles()) { var sh = mk('button', 'btn sm', 'Share'); sh.type = 'button'; sh.addEventListener('click', function () { libPdf(m.id).then(function (pdf) { return sharePdf(pdf, m.name); }).catch(libFail); }); row.appendChild(sh); }
+      var del = mk('button', 'btn sm', 'Delete'); del.type = 'button'; del.addEventListener('click', function () {
+        if (!confirm('Delete “' + m.name + '” from this phone? It can’t be brought back.')) return;
+        lTx('docs', 'readwrite', function (st) { return st.delete(m.id); }).then(libList).catch(libFail); });
+      row.appendChild(del); box.appendChild(row);
+    });
+  }
+  $('libFind').addEventListener('input', libDraw);
+  function libFail() { txt($('libNote'), 'That paper could not be opened. Lock and unlock, then try again.'); }
+  function libPdf(id) { return lTx('docs', 'readonly', function (st) { return st.get(id); }).then(function (d) { if (!d || !libKey) throw new Error('gone'); return lUnseal(d.p); }); }
+  function safeName(n) { return String(n || 'My paper').replace(/[^\w \-]+/g, '').trim().slice(0, 60) || 'My paper'; }
+  function canShareFiles() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array([37])], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; } }
+  function sharePdf(bytes, name) { return navigator.share({ files: [new File([bytes], safeName(name) + '.pdf', { type: 'application/pdf' })], title: safeName(name) }).catch(function (e) { if (!e || e.name !== 'AbortError') throw e; }); }
+  function minePdf() { return pageJpegs().then(makePdf); }
+  function mineName() { return $('mName').value.trim().slice(0, 120); }
+  $('mPdf').addEventListener('click', function () { if (!pages.length) return; minePdf().then(function (pdf) { download(pdf, safeName(mineName() || 'My paper') + ' ' + new Date().toISOString().slice(0, 10) + '.pdf', 'application/pdf'); txt($('mMsg'), 'Saved a PDF to this phone’s downloads. That copy is not locked.'); }); });
+  $('mShare').addEventListener('click', function () { if (!pages.length) return; minePdf().then(function (pdf) { return sharePdf(pdf, mineName() || 'My paper'); }).catch(function () { txt($('mMsg'), 'This phone would not share it. Use Save PDF instead.'); }); });
+  $('mKeep').addEventListener('click', function () {
+    if (!pages.length) return;
+    if (!mineName()) { $('mName').focus(); txt($('mMsg'), 'Give it a short name first, like “car title”.'); return; }
+    if (!libKey) { libShow().then(function () { txt($('libMsg'), 'Unlock My papers first, then tap Keep in My papers again. Your pages stay put.'); $('libCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
+    var b = this; b.disabled = true; txt(b, 'Locking…');
+    minePdf().then(function (pdf) {
+      var meta = { v: 1, name: mineName(), created: new Date().toISOString(), pages: pages.length, kind: pages.some(function (p) { return p.kind === 'scr'; }) ? 'screen' : 'document', signed: pages.some(function (p) { return !!p.sig; }), text: ocrDone ? $('ocrText').value.slice(0, 200000) : '' };
+      return Promise.all([lSeal(new TextEncoder().encode(JSON.stringify(meta))), lSeal(pdf)]).then(function (boxes) {
+        var id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        return lTx('docs', 'readwrite', function (st) { return st.put({ id: id, m: boxes[0], p: boxes[1] }); });
+      });
+    }).then(function () { resetAll(true); $('mName').value = ''; txt($('mMsg'), 'Kept in My papers, locked on this phone.'); return libList(); },
+      function (e) { txt($('mMsg'), e && e.name === 'QuotaExceededError' ? 'This phone is out of room for My papers. Delete some, or use Save PDF.' : 'Could not keep it. Try Save PDF instead.'); })
+      .then(function () { b.disabled = pages.length === 0; txt(b, 'Keep in My papers'); });
+  });
+  $('mOver').addEventListener('click', function () { if (pages.length && !confirm('Clear these pages?')) return; resetAll(false); $('mName').value = ''; txt($('mMsg'), ''); });
+  function startMine() {
+    MINE = true; lsSet('bh_scan_mine', '1');
+    ['toolsCard', 'sendCard', 'queueCard', 'mineCard', 'demoBar'].forEach(function (id) { $(id).classList.add('hide'); });
+    $('saveCard').classList.remove('hide'); if (canShareFiles()) $('mShare').classList.remove('hide');
+    txt($('appH1'), 'My papers'); txt($('hello'), 'Scan your own papers on this phone. Nothing is uploaded to Bridgehead. Keep them locked here, or save a PDF.');
+    txt($('ocrNote'), 'Your phone reads the text so you can find your papers by their words later. This happens on the phone. The first time takes a minute to set up.');
+    txt($('installNote'), 'One tap opens My papers next time, even with no signal. Your papers never leave the phone. On iPhone, keep papers in the home-screen app: Safari can clear a website’s storage after days of not using it.');
+    txt($('pagesNote'), 'No pages yet. Up to 20 pages at a time.');
+    document.title = 'My papers · Bridgehead Scan';
+    show('vApp'); libShow();
+    // ask the browser not to clear My papers when the phone runs low on space
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+  }
 
   /* ---------- send later (no signal) ----------
      Only the locked file is kept, plus page count, kind and delete choice. The phone cannot open it. */
@@ -678,6 +836,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   window.addEventListener('appinstalled', function () { $('installCard').classList.add('hide'); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/scan-sw.js', { scope: '/scan' }).catch(function () {}); } catch (e) {} }
   if (!(window.crypto && crypto.subtle)) { show('vOff'); txt(document.querySelector('#vOff p'), 'This browser can’t lock files. Open the page in Safari or Chrome over https.'); return; }
+  if (MINE) { startMine(); return; }
   if (DEMO) {
     $('demoBar').classList.remove('hide'); show('vApp'); txt($('sendBtn'), 'Lock (practice)');
     crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['wrapKey', 'unwrapKey']).then(function (kp) {
@@ -685,7 +844,7 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
     return;
   }
   var jwk = null; try { jwk = SCAN_PUBLIC_KEY ? JSON.parse(SCAN_PUBLIC_KEY) : null; } catch (e) { jwk = null; }
-  if (!SCAN_OPEN || !jwk || !PORTAL_ENDPOINT) { show('vOff'); return; }
+  if (!SCAN_OPEN || !jwk || !PORTAL_ENDPOINT) { if (asApp && lsGet('bh_scan_mine')) { startMine(); return; } show('vOff'); return; }
   loadPub(jwk).then(function () {
     if (!sess()) { show('vSign'); return; }
     return api({ action: 'me', s: sess() }).then(function (d) {
