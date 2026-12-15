@@ -1,6 +1,7 @@
 /*!
- * Bridgehead Recorder kit v1
- * Record, keep, play back and dictate in the browser. No outside code, no server, $0.
+ * Bridgehead Recorder kit v2
+ * Record, keep and play back in the browser. No outside code, no server, $0.
+ * Nothing is sent anywhere. For words, use recorder-kit/words (made on the device).
  * Drop this one file into any site (Bridgehead, Math Beats Studio, anything) and call:
  *
  *   var rec = BHRecorder.create({ keep: true });         // keep: save pieces as they come in
@@ -9,8 +10,7 @@
  *   BHRecorder.toWav(r.blob).then(function (wav) {...}); // WAV for music tools
  *   BHRecorder.toAudioBuffer(r.blob, audioCtx)           // straight into a Web Audio sampler
  *
- *   var d = BHRecorder.dictation({ onFinal: fn, onInterim: fn });  // live speech to text
- *   d.start(); d.stop();
+ *   BHRecorder.setTranscript(id, lines, { wordsChecked: true }) // keep words with a recording
  *
  * Kept recordings live in this browser's IndexedDB ("bh_recorder"). Each piece is written
  * while you talk, so a recording that gets cut off (call, crash, dead battery) can be
@@ -122,8 +122,12 @@
   function rename(id, label) {
     return getMeta(id).then(function (m) { if (!m) return null; m.label = cleanLabel(label); return putMeta(m).then(function () { return m; }); });
   }
-  function setTranscript(id, lines) {
-    return getMeta(id).then(function (m) { if (!m) return null; m.transcript = lines || []; return putMeta(m).then(function () { return m; }); });
+  function setTranscript(id, lines, fields) {
+    return getMeta(id).then(function (m) {
+      if (!m) return null; m.transcript = lines || [];
+      if (fields) for (var k in fields) if (Object.prototype.hasOwnProperty.call(fields, k)) m[k] = fields[k];
+      return putMeta(m).then(function () { return m; });
+    });
   }
   /* Anything still marked "recording" was cut off. Mark it recovered and keep what was saved. */
   function recover(activeId) {
@@ -326,51 +330,9 @@
     return self;
   }
 
-  /* ---------- live dictation (browser speech to text) ---------- */
-  function dictation(o) {
-    o = o || {};
-    var SR = root.SpeechRecognition || root.webkitSpeechRecognition, r = null, want = false, self = { supported: !!SR, on: false };
-    var gotWords = false, quickEnds = 0, startedAt = 0, told = false;
-    function emit(n, a) { try { if (typeof o[n] === 'function') o[n](a); } catch (e) {} }
-    function fail(m) { if (told) return; told = true; emit('onError', m); }
-    function make() {
-      r = new SR(); r.lang = o.lang || navigator.language || 'en-US'; r.continuous = true; r.interimResults = true;
-      r.onresult = function (ev) {
-        var interim = '';
-        for (var i = ev.resultIndex; i < ev.results.length; i++) {
-          var res = ev.results[i], txt = res[0] && res[0].transcript;
-          if (!txt) continue;
-          gotWords = true;
-          if (res.isFinal) emit('onFinal', txt.trim()); else interim += txt;
-        }
-        emit('onInterim', interim);
-      };
-      r.onerror = function (e) {
-        var c = e && e.error;
-        if (c === 'not-allowed' || c === 'service-not-allowed') { want = false; fail('Speech to text is turned off for this site or this browser.'); }
-        else if (c === 'network') fail('Speech to text needs a connection in this browser.');
-        else if (c === 'audio-capture') { want = false; fail('The microphone is busy with the recording, so this phone can’t make live words at the same time.'); }
-        else if (c === 'language-not-supported') { want = false; fail('Speech to text doesn’t support this phone’s language setting.'); }
-      };
-      r.onend = function () {
-        self.on = false; emit('onState', 'off');
-        if (!want) return;
-        // keeps ending at once with no words: the phone can't share the mic, so stop retrying
-        if (!gotWords && Date.now() - startedAt < 1500) quickEnds++; else quickEnds = 0;
-        if (quickEnds >= 4) { want = false; fail('This phone stopped live words straight away, most likely because the recording is using the microphone.'); return; }
-        setTimeout(function () { if (want) go(); }, 250);
-      };
-    }
-    function go() { try { if (!r) make(); startedAt = Date.now(); r.start(); self.on = true; emit('onState', 'on'); } catch (e) {} }
-    self.start = function () { if (!SR) { fail('This browser has no built-in speech to text. Safari on iPhone and Chrome both do.'); return false; } want = true; told = false; quickEnds = 0; go(); return true; };
-    self.stop = function () { want = false; try { if (r) r.stop(); } catch (e) {} emit('onInterim', ''); };
-    self.heard = function () { return gotWords; };
-    return self;
-  }
-
   root.BHRecorder = {
-    version: '1.0.0',
-    create: create, dictation: dictation,
+    version: '2.0.0',
+    create: create,
     list: list, get: get, remove: remove, rename: rename, setTranscript: setTranscript, recover: recover, usage: usage,
     toWav: toWav, toAudioBuffer: toAudioBuffer, encodeWav: encodeWav,
     transcriptText: transcriptText, fileName: fileName, clock: clock, stamp: stamp, extFor: extFor, pickMime: pickMime,

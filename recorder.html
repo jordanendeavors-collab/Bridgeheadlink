@@ -56,6 +56,10 @@ input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);b
 .opts label{display:flex;gap:10px;align-items:flex-start;font-size:16px;cursor:pointer}.opts input{width:22px;height:22px;flex:none;margin-top:2px}
 .live{min-height:70px;max-height:40vh;overflow:auto;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
 .live em{color:var(--mute)}
+.fixer{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--bg)}
+.fixrow{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px}
+.fixrow .tm{flex:none;min-width:64px;font-family:ui-monospace,Consolas,monospace}
+.fixrow textarea{padding:8px 10px;font-size:16px;line-height:1.4;background:var(--card)}
 .rows .r{padding:12px 0;border-bottom:1px solid var(--line)}.rows .r:last-child{border:0}
 .rows summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .rows summary::-webkit-details-marker{display:none}
@@ -99,15 +103,9 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
         <p class="note" id="recMsg" aria-live="polite" style="text-align:center;margin:0"></p>
       </div>
       <div class="opts">
-        <label><input type="checkbox" id="optWords"> <span>Live words while I talk <span class="note" id="wordsNote"></span></span></label>
         <label><input type="checkbox" id="optAuto"> <span>Start recording as soon as I open the app <span class="note">(on this phone only; tap the button to stop)</span></span></label>
         <label><input type="checkbox" id="optMusic"> <span>Music mode <span class="note">(no noise filter or volume leveling; best for beats and instruments)</span></span></label>
       </div>
-    </div>
-    <div class="card hide" id="liveCard">
-      <h2>Words so far</h2>
-      <div class="live" id="live" aria-live="polite"></div>
-      <p class="warn hide" id="liveErr" role="status" style="margin:10px 0 0"></p>
     </div>
     <div class="card hide" id="doneCard">
       <h2 id="doneName"></h2>
@@ -123,8 +121,9 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
   <section id="pDic" role="tabpanel" aria-labelledby="tDic" class="hide">
     <div class="card">
       <h1>Dictate</h1>
-      <p class="note" id="dicNote">Talk and the words land below. Fix anything by typing. Nothing is recorded as audio here, but your phone sends the sound to Apple or Google to turn it into words.</p>
+      <p class="note" id="dicNote">Tap Start, talk, then tap Stop. The words are made on this phone and land below. Fix anything by typing. Nothing is sent anywhere.</p>
       <div class="btns" style="margin:6px 0 10px"><button class="btn p" type="button" id="dicBtn">Start talking</button><span class="chip hide" id="dicOn">Listening…</span></div>
+      <div class="opts" style="margin:0 0 10px"><label><input type="checkbox" id="dicKeep"> <span>Also keep the audio in Saved <span class="note">(so you can fix the words later and save them for training)</span></span></label></div>
       <textarea id="dicTxt" rows="10" placeholder="Your words show up here."></textarea>
       <p class="note" id="dicInterim" style="min-height:1.5em;margin:4px 0"></p>
       <div class="btns"><button class="btn sm" type="button" id="dicCopy">Copy</button><button class="btn sm" type="button" id="dicShare">Share</button><button class="btn sm" type="button" id="dicSave">Save as text file</button><button class="btn sm bad" type="button" id="dicClear">Clear</button></div>
@@ -139,12 +138,15 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
       <p class="note" id="libMsg">Loading…</p>
       <div class="rows" id="libList"></div>
       <p class="note" id="libUse"></p>
+      <div class="btns hide" id="libTrainBox" style="margin-top:10px"><button class="btn sm" type="button" id="libTrain">Save training set</button></div>
+      <p class="note hide" id="libTrainNote">Packs every recording whose words you checked (tap <b>Fix words</b>, then <b>Save words</b>) into one zip on this phone: the audio, the words and short clips. This is what we use to teach our own speech engine. Nothing is uploaded.</p>
     </div>
   </section>
 </main>
-<footer><button class="btn sm hide" type="button" id="installShow" style="margin:0 0 8px">Install the app</button><br>Recordings are kept in this browser on this device. <b>Share</b> sends the audio and a words file to Drive, Files, email or any app you pick. Live words use your phone’s own speech service (Apple or Google), not Bridgehead. <b>Get words</b> works on this phone only: the speech engine downloads once (about 56 MB) and the audio is never sent anywhere.</footer>
+<footer><button class="btn sm hide" type="button" id="installShow" style="margin:0 0 8px">Install the app</button><br>Recordings are kept in this browser on this device. <b>Share</b> sends the audio and a words file to Drive, Files, email or any app you pick. <b>Get words</b> and <b>Dictate</b> work on this phone only: the speech engine downloads once from bridgeheadlink.com (about 43 MB) and nothing you say is sent anywhere.</footer>
 
 <script src="/recorder-kit/bh-recorder.js"></script>
+<script src="/recorder-kit/bh-train.js"></script>
 <script>
 (function () {
   'use strict';
@@ -178,13 +180,17 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     return Promise.resolve('downloaded');
   }
   function audioFile(meta, blob) { return new File([blob], R.fileName(meta.created, meta.label, meta.ext), { type: (meta.mime || 'audio/webm').split(';')[0] }); }
+  function trainFile(meta) { return R.fileName(meta.created, meta.label + ' training', 'zip'); }
   function wordsFile(meta) { return new File([R.transcriptText(meta)], R.fileName(meta.created, meta.label + ' words', 'txt'), { type: 'text/plain' }); }
 
-  function actionButtons(box, meta, blob, after) {
+  function actionButtons(box, meta, blob, after, audioEl) {
     box.innerHTML = '';
+    var hasWords = (meta.transcript || []).length > 0;
     function b(label, cls, fn) { var x = mk('button', 'btn sm' + (cls ? ' ' + cls : ''), label); x.type = 'button'; x.addEventListener('click', function () { fn(x); }); box.appendChild(x); return x; }
     b('Share audio + words', 'p', function () { shareFiles([audioFile(meta, blob), wordsFile(meta)], meta.label).catch(function () { alert('Sharing didn’t work here. Use the Save buttons.'); }); });
     if (window.BHWords && BHWords.supported()) b((meta.transcript || []).length ? 'Get words again' : 'Get words', '', function (x) { if (x._stop) x._stop(); else getWords(meta, blob, x, after); });
+    if (hasWords) b('Fix words', '', function () { fixWords(box, meta, audioEl, after); });
+    if (hasWords && window.BHTrain) b('Save for training', '', function (x) { trainOne(meta, blob, x); });
     b('Save audio', '', function () { download(blob, audioFile(meta, blob).name); });
     b('Save words', '', function () { download(new Blob([R.transcriptText(meta)], { type: 'text/plain' }), wordsFile(meta).name); });
     b('Save as WAV', '', function (x) {
@@ -202,23 +208,57 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     });
   }
 
+  /* ---------- fix words: your corrections teach our own engine later ---------- */
+  function fixWords(box, meta, audioEl, after) {
+    var open = box.parentNode.querySelector('.fixer');
+    if (open) { open.remove(); return; }
+    var ed = mk('div', 'fixer'), rows = [];
+    ed.appendChild(mk('p', 'note', 'Fix any word, then tap Save words. Tap a time to hear that part. Clear a box to drop that line.'));
+    (meta.transcript || []).forEach(function (l) {
+      var r = mk('div', 'fixrow'), tb = mk('button', 'btn sm tm', R.clock(l.t)), ta = mk('textarea');
+      tb.type = 'button'; tb.setAttribute('aria-label', 'Play from ' + R.clock(l.t));
+      tb.addEventListener('click', function () { if (!audioEl) return; try { audioEl.currentTime = (l.t || 0) / 1000; var p = audioEl.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} });
+      ta.value = l.text || ''; ta.rows = Math.min(6, Math.max(2, Math.ceil(ta.value.length / 34)));
+      ta.setAttribute('aria-label', 'Words at ' + R.clock(l.t));
+      r.appendChild(tb); r.appendChild(ta); ed.appendChild(r); rows.push([l, ta]);
+    });
+    var bt = mk('div', 'btns'), sv = mk('button', 'btn sm p', 'Save words'), cn = mk('button', 'btn sm', 'Cancel');
+    sv.type = 'button'; cn.type = 'button';
+    cn.addEventListener('click', function () { ed.remove(); });
+    sv.addEventListener('click', function () {
+      var lines = [];
+      rows.forEach(function (x) {
+        var l = x[0], t = x[1].value.replace(/\s+/g, ' ').trim();
+        if (!t) return;
+        var o = { t: l.t || 0, text: t }, heard = l.heard || (t !== l.text ? l.text : '');
+        if (l.e) o.e = l.e;
+        if (heard && heard !== t) o.heard = heard;
+        lines.push(o);
+      });
+      sv.disabled = true;
+      R.setTranscript(meta.id, lines, { wordsChecked: true }).then(function () {
+        meta.transcript = lines; meta.wordsChecked = true; ed.remove(); if (after) after();
+      }, function () { sv.disabled = false; alert('Couldn’t save the words on this phone. Storage may be full.'); });
+    });
+    bt.appendChild(sv); bt.appendChild(cn); ed.appendChild(bt);
+    box.parentNode.insertBefore(ed, box);
+    var first = ed.querySelector('textarea'); if (first) try { first.focus(); } catch (e) {}
+  }
+  function trainOne(meta, blob, x) {
+    if (!meta.wordsChecked && !confirm('You haven’t checked these words yet. Training works best on words you fixed (tap Fix words, then Save words).\n\nSave it anyway?')) return;
+    var label = x.textContent; txt(x, 'Packing…'); x.disabled = true;
+    BHTrain.build([{ meta: meta, blob: blob }]).then(function (z) { download(z, trainFile(meta)); }, function (e) { alert('Couldn’t pack this one: ' + ((e && e.message) || 'unknown problem')); })
+      .then(function () { txt(x, label); x.disabled = false; });
+  }
+
   /* ---------- record ---------- */
-  var rec = null, dic = null, liveLines = [], interim = '';
-  var canWords = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  var rec = null;
+  var canWords = !!(window.BHWords && BHWords.supported());
   if (!R.canRecord()) { $('noRec').classList.remove('hide'); $('recBtn').disabled = true; }
-  if (!canWords) { $('optWords').disabled = true; txt($('wordsNote'), '(this browser has no speech to text; hand the file to Claude instead)'); }
-  else txt($('wordsNote'), '(off to start, so the recording stays on this phone. To add it back, tick this box; it stays on until you untick it. When on, your phone sends the sound to Apple or Google to turn it into words.' + (isAndroid ? ' On Android the words and the recording can fight over the mic; if the audio comes out silent, turn this off.' : '') + ' For words with nothing sent anywhere, leave this off and tap Get words after you stop.)');
-  $('optWords').checked = canWords && lsGet('bh_rec_words') === 'on';
+  lsSet('bh_rec_words', ''); // the old live-words setting; that feature is gone
   $('optMusic').checked = lsGet('bh_rec_music') === 'on';
-  $('optWords').addEventListener('change', function () { lsSet('bh_rec_words', this.checked ? 'on' : 'off'); });
   $('optMusic').addEventListener('change', function () { lsSet('bh_rec_music', this.checked ? 'on' : ''); });
 
-  function paintLive() {
-    var box = $('live'); box.innerHTML = '';
-    liveLines.forEach(function (l) { box.appendChild(document.createTextNode('[' + R.clock(l.t) + '] ' + l.text + '\n')); });
-    if (interim) box.appendChild(mk('em', '', interim));
-    box.scrollTop = box.scrollHeight;
-  }
   function setBtn(state) {
     var on = state === 'recording' || state === 'paused';
     $('recBtn').classList.toggle('on', on);
@@ -226,10 +266,10 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     txt($('recTxt'), state === 'starting' ? 'Starting…' : state === 'stopping' ? 'Saving…' : on ? 'Tap to stop' : 'Tap to record');
     $('pauseBtn').classList.toggle('hide', !on || !window.MediaRecorder || !MediaRecorder.prototype.pause);
     txt($('pauseBtn'), state === 'paused' ? 'Resume' : 'Pause');
-    $('label').disabled = on; $('optMusic').disabled = on; $('optWords').disabled = on || !canWords;
+    $('label').disabled = on; $('optMusic').disabled = on;
   }
   function startRec() {
-    $('doneCard').classList.add('hide'); txt($('recMsg'), ''); liveLines = []; interim = ''; $('liveErr').classList.add('hide'); txt($('liveErr'), '');
+    $('doneCard').classList.add('hide'); txt($('recMsg'), '');
     rec = R.create({
       keep: true, label: $('label').value, raw: $('optMusic').checked, source: 'recorder',
       onState: setBtn,
@@ -240,38 +280,27 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     });
     rec.start().then(function () {
       txt($('recMsg'), 'Recording. Saved to this phone as you go.');
-      if ($('optWords').checked && canWords) {
-        $('liveCard').classList.remove('hide'); paintLive();
-        dic = R.dictation({
-          onFinal: function (t) { var at = rec ? rec.elapsed() : 0; liveLines.push({ t: at, text: t }); if (rec) rec.addWords(t, at); interim = ''; paintLive(); },
-          onInterim: function (t) { interim = t; paintLive(); },
-          onError: function (m) {
-            txt($('liveErr'), m + ' The audio keeps recording. When you stop, tap Get words to make the words on this phone, with nothing sent anywhere.');
-            $('liveErr').classList.remove('hide');
-          }
-        });
-        dic.start();
-      } else $('liveCard').classList.add('hide');
     }, function (e) { txt($('recMsg'), e.message); });
   }
-  function stopRec() { if (dic) { dic.stop(); dic = null; } if (rec) rec.stop(); }
+  function stopRec() { if (rec) rec.stop(); }
   $('recBtn').addEventListener('click', function () {
     if (!rec || rec.state === 'idle') startRec();
     else if (rec.state === 'recording' || rec.state === 'paused') stopRec();
   });
   $('pauseBtn').addEventListener('click', function () {
     if (!rec) return;
-    if (rec.state === 'recording') { rec.pause(); if (dic) dic.stop(); txt($('recMsg'), 'Paused.'); }
-    else if (rec.state === 'paused') { rec.resume(); if (dic) dic.start(); txt($('recMsg'), 'Recording.'); }
+    if (rec.state === 'recording') { rec.pause(); txt($('recMsg'), 'Paused.'); }
+    else if (rec.state === 'paused') { rec.resume(); txt($('recMsg'), 'Recording.'); }
   });
   /* ---------- Get words: made on this phone, nothing uploaded ---------- */
+  var ENGINE = 'm2'; // which engine the person said yes to downloading
   function getWords(meta, blob, btn, after) {
     var W = window.BHWords;
     if (!W || !W.supported()) { alert('This browser can’t make words on the phone. Use Chrome or Safari, updated.'); return; }
     if (W.busy()) { alert('Words are already being made for another recording. Wait for that one to finish.'); return; }
     if ((meta.ms || 0) > W.MAX_MS) { alert('Get words works on recordings up to 30 minutes. For a longer one, share it to your Drive folder and ask Claude for the words.'); return; }
     W.downloaded().then(function (have) {
-      if (!have && lsGet('bh_words_dl') !== 'yes' && !confirm('Get words turns this recording into words on this phone. Nothing is uploaded.\n\nThe first time, the phone downloads the speech engine from bridgeheadlink.com (about ' + W.DOWNLOAD_MB + ' MB, one time). Use Wi-Fi if your data is limited. After that it works with no signal.\n\nStart now?')) return;
+      if (!have && lsGet('bh_words_dl') !== ENGINE && !confirm('Get words turns this recording into words on this phone. Nothing is uploaded.\n\nThe first time, the phone downloads the speech engine from bridgeheadlink.com (about ' + W.DOWNLOAD_MB + ' MB, one time). Use Wi-Fi if your data is limited. After that it works with no signal.\n\nStart now?')) return;
       if ((meta.transcript || []).length && !confirm('This recording already has words. Replace them with new words made on this phone?')) return;
       var label = btn.textContent, msg = $('doneWordsMsg'), onDone = !$('doneCard').classList.contains('hide') && $('doneBtns').contains(btn);
       var wake = null;
@@ -286,11 +315,11 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
           else if (p.stage === 'words') say('Words ' + (p.done + 1) + ' of ' + p.of + '…');
         }
       }).then(function (lines) {
-        end(); lsSet('bh_words_dl', 'yes');
+        end(); lsSet('bh_words_dl', ENGINE);
         if (!lines.length) { say(label); if (onDone) { msg.classList.remove('hide'); txt(msg, 'No words heard in this one (music only or very quiet). Nothing changed.'); } else alert('No words heard in this one (music only or very quiet). Nothing changed.'); return; }
-        return R.setTranscript(meta.id, lines).then(function () {
-          meta.transcript = lines;
-          if (onDone) { msg.classList.remove('hide'); txt(msg, 'Words ready ✓ Made on this phone. Check names and numbers before you rely on them.'); }
+        return R.setTranscript(meta.id, lines, { wordsChecked: false }).then(function () {
+          meta.transcript = lines; meta.wordsChecked = false;
+          if (onDone) { msg.classList.remove('hide'); txt(msg, 'Words ready ✓ Made on this phone. Tap Fix words to check names and numbers.'); }
           if (after) after();
         });
       }, function (e) {
@@ -311,14 +340,15 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     paint();
     function paintWords() {
       var n = (meta.transcript || []).length;
-      txt($('doneMeta'), R.clock(meta.ms) + ' long · ' + size(r.blob.size) + ' · ' + (n ? n + (n === 1 ? ' line' : ' lines') + ' of words' : 'no words yet'));
+      txt($('doneMeta'), R.clock(meta.ms) + ' long · ' + size(r.blob.size) + ' · ' + (n ? n + (n === 1 ? ' line' : ' lines') + ' of words' + (meta.wordsChecked ? ', checked ✓' : '') : 'no words yet'));
       $('doneWords').classList.toggle('hide', !n);
       txt($('doneWords'), n ? meta.transcript.map(function (l) { return '[' + R.clock(l.t) + '] ' + l.text; }).join('\n') : '');
     }
     paintWords();
     $('doneWordsMsg').classList.add('hide');
-    function redo(gone) { if (gone) { $('doneCard').classList.add('hide'); return; } paint(); paintWords(); actionButtons($('doneBtns'), meta, r.blob, redo); countLib(); }
-    actionButtons($('doneBtns'), meta, r.blob, redo);
+    function redo(gone) { if (gone) { $('doneCard').classList.add('hide'); return; } paint(); paintWords(); actionButtons($('doneBtns'), meta, r.blob, redo, $('donePlay')); countLib(); }
+    var oldFix = $('doneCard').querySelector('.fixer'); if (oldFix) oldFix.remove();
+    actionButtons($('doneBtns'), meta, r.blob, redo, $('donePlay'));
     $('doneCard').classList.remove('hide');
     txt($('recMsg'), 'Saved ✓  Share it to your Drive folder when you want Claude to have it.');
     $('label').value = '';
@@ -326,16 +356,60 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
   }
   // a stop from the system (call, app switch) still lands in showDone through onStop
 
-  /* ---------- dictate ---------- */
-  var dd = null, DIC_KEY = 'bh_rec_dictation';
+  /* ---------- dictate: record, then words made on this phone ---------- */
+  var dRec = null, DIC_KEY = 'bh_rec_dictation';
   $('dicTxt').value = lsGet(DIC_KEY);
   $('dicTxt').addEventListener('input', function () { lsSet(DIC_KEY, this.value); });
-  if (!canWords) { $('dicBtn').disabled = true; txt($('dicNote'), 'This browser has no built-in speech to text. Safari on iPhone and Chrome do. You can still type here, or use the phone keyboard’s microphone key.'); }
+  $('dicKeep').checked = lsGet('bh_dic_keep') === 'on';
+  $('dicKeep').addEventListener('change', function () { lsSet('bh_dic_keep', this.checked ? 'on' : ''); });
+  if (!canWords || !R.canRecord()) { $('dicBtn').disabled = true; txt($('dicNote'), 'This browser can’t make words on the phone. Use Chrome or Safari, updated. You can still type here.'); }
   function addText(t) { var a = $('dicTxt'); a.value = (a.value && !/\s$/.test(a.value) ? a.value + ' ' : a.value) + t; lsSet(DIC_KEY, a.value); a.scrollTop = a.scrollHeight; }
+  function sentence(t) { t = String(t).trim(); if (!t) return ''; return t.charAt(0).toUpperCase() + t.slice(1) + (/[.?!]$/.test(t) ? '' : '.'); }
+  function dicState(s) {
+    var btn = $('dicBtn'), on = s === 'recording' || s === 'paused';
+    txt(btn, s === 'starting' ? 'Starting…' : s === 'stopping' ? 'Saving…' : on ? 'Stop and make words' : 'Start talking');
+    $('dicOn').classList.toggle('hide', !on);
+    $('dicKeep').disabled = on || s === 'words';
+  }
+  function dicWords(r) {
+    dRec = null;
+    if (!r || !r.blob || !r.blob.size) { dicState('idle'); return; }
+    var W = window.BHWords, btn = $('dicBtn');
+    btn.disabled = true; dicState('words'); txt(btn, 'Making words…');
+    W.run(r.blob, {
+      onProgress: function (p) {
+        if (p.stage === 'download') txt($('dicInterim'), p.total ? 'Getting the speech engine ' + Math.min(99, Math.round(p.loaded / p.total * 100)) + '% (one time)' : 'Starting the speech engine…');
+        else txt($('dicInterim'), 'Making words ' + (p.done + 1) + ' of ' + p.of + '…');
+      }
+    }).then(function (lines) {
+      lsSet('bh_words_dl', ENGINE);
+      txt($('dicInterim'), '');
+      if (!lines.length) { txt($('dicMsg'), 'No words heard. Try again a little closer to the phone.'); return; }
+      addText(lines.map(function (l) { return sentence(l.text); }).join(' '));
+      txt($('dicMsg'), 'Words added ✓ Made on this phone. Fix anything by typing.' + (r.meta && $('dicKeep').checked ? ' The audio is in Saved.' : ''));
+      if ($('dicKeep').checked && r.meta && r.meta.id) return R.setTranscript(r.meta.id, lines, { wordsChecked: false }).then(countLib);
+    }, function (e) {
+      txt($('dicInterim'), '');
+      txt($('dicMsg'), e && e.message === 'cancelled' ? 'Stopped.' : 'Couldn’t make words on this phone: ' + ((e && e.message) || 'unknown problem'));
+    }).then(function () { btn.disabled = false; dicState('idle'); });
+  }
   $('dicBtn').addEventListener('click', function () {
-    if (dd) { dd.stop(); dd = null; txt(this, 'Start talking'); $('dicOn').classList.add('hide'); txt($('dicInterim'), ''); return; }
-    dd = R.dictation({ onFinal: function (t) { addText(t.charAt(0).toUpperCase() + t.slice(1) + (/[.?!]$/.test(t) ? '' : '.')); }, onInterim: function (t) { txt($('dicInterim'), t); }, onError: function (m) { txt($('dicMsg'), m); } });
-    if (dd.start()) { txt(this, 'Stop'); $('dicOn').classList.remove('hide'); txt($('dicMsg'), ''); } else dd = null;
+    var W = window.BHWords;
+    if (dRec && (dRec.state === 'recording' || dRec.state === 'paused')) { dRec.stop(); return; }
+    if (dRec || (W && W.busy())) return;
+    if (rec && rec.state !== 'idle') { txt($('dicMsg'), 'Stop the recording on the Record tab first.'); return; }
+    W.downloaded().then(function (have) {
+      if (!have && lsGet('bh_words_dl') !== ENGINE && !confirm('Dictate turns what you say into words on this phone. Nothing is uploaded.\n\nThe first time, the phone downloads the speech engine from bridgeheadlink.com (about ' + W.DOWNLOAD_MB + ' MB, one time). Use Wi-Fi if your data is limited. After that it works with no signal.\n\nStart now?')) return;
+      txt($('dicMsg'), '');
+      dRec = R.create({
+        keep: $('dicKeep').checked, label: 'Dictation', source: 'dictate',
+        onState: function (s) { if (dRec || s !== 'idle') dicState(s); },
+        onTick: function (ms) { txt($('dicInterim'), 'Listening… ' + R.clock(ms)); },
+        onError: function (e) { txt($('dicMsg'), e.message); },
+        onStop: dicWords
+      });
+      dRec.start().catch(function (e) { dRec = null; dicState('idle'); txt($('dicMsg'), (e && e.message) || 'The microphone didn’t start.'); });
+    });
   });
   function dicFile() { return new File([$('dicTxt').value + '\n'], R.stamp() + ' Dictation.txt', { type: 'text/plain' }); }
   $('dicCopy').addEventListener('click', function () { var v = $('dicTxt').value; try { navigator.clipboard.writeText(v).then(function () { txt($('dicMsg'), 'Copied ✓'); }, function () { $('dicTxt').select(); txt($('dicMsg'), 'Selected. Copy it from the menu.'); }); } catch (e) { $('dicTxt').select(); } });
@@ -353,10 +427,12 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     R.list().then(function (all) {
       all = all.filter(function (m) { return m.status !== 'recording' || !rec || rec.id !== m.id; });
       txt($('libMsg'), all.length ? 'Newest first. Tap one to play, share or save.' : 'Nothing saved yet. Recordings show up here as soon as you stop.');
+      var anyWords = all.some(function (m) { return (m.transcript || []).length; });
+      $('libTrainBox').classList.toggle('hide', !anyWords || !window.BHTrain); $('libTrainNote').classList.toggle('hide', !anyWords || !window.BHTrain);
       all.forEach(function (m) {
         var d = mk('details', 'r'), s = mk('summary'), left = mk('span');
         left.appendChild(mk('span', 'nm', R.fileName(m.created, m.label, m.ext)));
-        left.appendChild(mk('div', 'note', (m.ms ? R.clock(m.ms) + ' · ' : '') + size(m.bytes || 0) + ((m.transcript || []).length ? ' · words' : '')));
+        left.appendChild(mk('div', 'note', (m.ms ? R.clock(m.ms) + ' · ' : '') + size(m.bytes || 0) + ((m.transcript || []).length ? (m.wordsChecked ? ' · words checked ✓' : ' · words') : '')));
         s.appendChild(left);
         if (m.status === 'recovered') s.appendChild(mk('span', 'chip', 'Recovered'));
         d.appendChild(s);
@@ -369,7 +445,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
             var a = mk('audio'); a.controls = true; a.preload = 'metadata'; a.src = u; body.appendChild(a);
             if ((x.meta.transcript || []).length) { var w = mk('details'); w.appendChild(mk('summary', 'note', 'Words')); w.appendChild(mk('div', 'live', R.transcriptText(x.meta))); body.appendChild(w); }
             var bt = mk('div', 'btns'); body.appendChild(bt);
-            actionButtons(bt, x.meta, x.blob, function (gone) { libOpen = gone ? '' : m.id; loadLib(); countLib(); });
+            actionButtons(bt, x.meta, x.blob, function (gone) { libOpen = gone ? '' : m.id; loadLib(); countLib(); }, a);
           });
         });
         box.appendChild(d);
@@ -378,6 +454,24 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
       R.usage().then(function (u) { if (u && u.usage != null) txt($('libUse'), 'Using ' + size(u.usage) + (u.quota ? ' of about ' + size(u.quota) + ' this browser allows.' : '.')); });
     }, function () { txt($('libMsg'), 'This browser blocked local storage (private browsing does this). Recordings can still be shared right after you stop.'); });
   }
+
+  /* ---------- training set: every recording with checked words, one zip ---------- */
+  $('libTrain').addEventListener('click', function () {
+    var x = this;
+    R.list().then(function (all) {
+      var ok = all.filter(function (m) { return (m.transcript || []).length && m.wordsChecked && m.status !== 'recording'; });
+      var rest = all.filter(function (m) { return (m.transcript || []).length && !m.wordsChecked; }).length;
+      if (!ok.length) { alert('No recordings have checked words yet. Open one, tap Fix words, check the words, then tap Save words.' + (rest ? '\n\n' + rest + ' recording' + (rest === 1 ? ' has' : 's have') + ' words that aren’t checked yet.' : '')); return; }
+      if (!confirm('Pack ' + ok.length + ' recording' + (ok.length === 1 ? '' : 's') + ' with checked words into one zip on this phone?' + (rest ? '\n\n' + rest + ' with words not checked yet are left out.' : '') + '\n\nThe zip holds your voice. Keep it private; nothing is uploaded.')) return;
+      x.disabled = true; txt(x, 'Packing…');
+      var items = [], chain = Promise.resolve();
+      ok.forEach(function (m) { chain = chain.then(function () { return R.get(m.id).then(function (g) { if (g && g.blob && g.blob.size) items.push({ meta: g.meta, blob: g.blob }); }); }); });
+      return chain.then(function () {
+        return BHTrain.build(items, { onProgress: function (i, n) { txt(x, i < n ? 'Packing ' + (i + 1) + ' of ' + n + '…' : 'Finishing…'); } });
+      }).then(function (z) { download(z, R.stamp() + ' Training set ' + items.length + '.zip'); }, function (e) { alert('Couldn’t pack the training set: ' + ((e && e.message) || 'unknown problem')); })
+        .then(function () { x.disabled = false; txt(x, 'Save training set'); });
+    });
+  });
 
   /* ---------- cut-off recordings from last time ---------- */
   R.recover().then(function (cut) {

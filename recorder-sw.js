@@ -1,10 +1,10 @@
 /* Bridgehead Recorder offline helper. Scope: /recorder only. Keeps the page and the kit
    on the phone so the recorder opens with no signal. Recordings themselves live in IndexedDB,
-   never in this cache. Get words keeps its speech engine in a separate store, bh-words-m1. */
-var CACHE = 'bh-recorder-v4';
-var FILES = ['/recorder', '/recorder-kit/bh-recorder.js', '/recorder.webmanifest', '/recorder-icon-192.png', '/recorder-icon-512.png', '/recorder-apple-touch-icon.png', '/recorder-maskable-192.png', '/recorder-maskable-512.png', '/recorder-favicon.svg', '/recorder-favicon-32.png', '/recorder-kit/words/bh-words.js'];
+   never in this cache. Get words keeps its speech engine in a separate store, bh-words-m2. */
+var CACHE = 'bh-recorder-v5';
+var FILES = ['/recorder', '/recorder-kit/bh-recorder.js', '/recorder.webmanifest', '/recorder-icon-192.png', '/recorder-icon-512.png', '/recorder-apple-touch-icon.png', '/recorder-maskable-192.png', '/recorder-maskable-512.png', '/recorder-favicon.svg', '/recorder-favicon-32.png', '/recorder-kit/words/bh-words.js', '/recorder-kit/bh-train.js'];
 // Kept once used, not downloaded up front: the Get words engine starter. The engine and
-// model themselves are kept by the engine in its own browser store (bh-words-m1).
+// model themselves are kept by the engine in its own browser store (bh-words-m2).
 var LATER = ['/recorder-kit/words/words-worker.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

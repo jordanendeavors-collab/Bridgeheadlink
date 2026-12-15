@@ -45,7 +45,7 @@
       ]
     },
     {
-      "source": "/recorder-kit/words/m1/(.*)",
+      "source": "/recorder-kit/words/m2/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

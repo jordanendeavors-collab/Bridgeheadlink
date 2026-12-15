@@ -136,7 +136,7 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
     if (W.busy()) { alert('Words are already being made for another message. Wait for that one to finish.'); return; }
     if ((ms || 0) > W.MAX_MS) { alert('Get words works on messages up to 30 minutes.'); return; }
     W.downloaded().then(function (have) {
-      if (!have && lsGet('bh_words_dl') !== 'yes' && !confirm('Get words turns this message into words on this device. Nothing is uploaded.\n\nThe first time, the device downloads the speech engine from bridgeheadlink.com (about ' + W.DOWNLOAD_MB + ' MB, one time). Use Wi-Fi if your data is limited. After that it works with no signal.\n\nStart now?')) return;
+      if (!have && lsGet('bh_words_dl') !== 'm2' && !confirm('Get words turns this message into words on this device. Nothing is uploaded.\n\nThe first time, the device downloads the speech engine from bridgeheadlink.com (about ' + W.DOWNLOAD_MB + ' MB, one time). Use Wi-Fi if your data is limited. After that it works with no signal.\n\nStart now?')) return;
       var label = btn.textContent, wake = null;
       try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (x) { wake = x; }, function () {}); } catch (e) {}
       function say(s) { txt(btn, s); msg.classList.remove('hide'); txt(msg, s === label ? '' : s + ' Keep this screen open. Tap the button to stop.'); }
@@ -149,7 +149,7 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
           else if (p.stage === 'words') say('Words ' + (p.done + 1) + ' of ' + p.of + '…');
         }
       }).then(function (lines) {
-        end(); lsSet('bh_words_dl', 'yes'); txt(btn, 'Get words again');
+        end(); lsSet('bh_words_dl', 'm2'); txt(btn, 'Get words again');
         if (!lines.length) { txt(msg, 'No words heard in this message (very quiet or no talking).'); return; }
         box.classList.remove('hide');
         txt(box, lines.map(function (l) { return '[' + R.clock(l.t) + '] ' + l.text; }).join('\n'));
