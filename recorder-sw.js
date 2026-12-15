@@ -1,8 +1,8 @@
 /* Bridgehead Recorder offline helper. Scope: /recorder only. Keeps the page and the kit
    on the phone so the recorder opens with no signal. Recordings themselves live in IndexedDB,
    never in this cache. */
-var CACHE = 'bh-recorder-v1';
-var FILES = ['/recorder', '/recorder-kit/bh-recorder.js', '/recorder.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon.png'];
+var CACHE = 'bh-recorder-v2';
+var FILES = ['/recorder', '/recorder-kit/bh-recorder.js', '/recorder.webmanifest', '/recorder-icon-192.png', '/recorder-icon-512.png', '/recorder-apple-touch-icon.png', '/favicon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

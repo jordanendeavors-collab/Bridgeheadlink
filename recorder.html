@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#004C54">
 <link rel="manifest" href="/recorder.webmanifest">
 <link rel="icon" href="/favicon.png" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/recorder-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recorder">
@@ -78,6 +78,14 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
 
   <!-- RECORD -->
   <section id="pRec" role="tabpanel" aria-labelledby="tRec">
+    <div class="card hide" id="installCard">
+      <h2 style="margin-top:0">Get the Recorder app</h2>
+      <p>Put it on your home screen. Tap the icon and it opens ready to record, even with no signal. No app store, nothing to pay.</p>
+      <p id="instAnd"><button class="btn p hide" type="button" id="installBtn">Install the app</button> <span id="instAndTxt"><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>.</span></p>
+      <p id="instIos" class="hide"><b>iPhone:</b> open this page in Safari, tap the <b>Share</b> button (the square with the arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.</p>
+      <p class="note">Want it to start recording the moment you tap the icon? Tick <b>Start recording as soon as I open the app</b> below.</p>
+      <button class="btn sm" type="button" id="installHide">Not now</button>
+    </div>
     <div class="card">
       <label class="f" for="label">What’s this about? (optional, becomes the file name)</label>
       <input type="text" id="label" maxlength="60" placeholder="Recording" autocomplete="off">
@@ -90,6 +98,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
       </div>
       <div class="opts">
         <label><input type="checkbox" id="optWords"> <span>Live words while I talk <span class="note" id="wordsNote"></span></span></label>
+        <label><input type="checkbox" id="optAuto"> <span>Start recording as soon as I open the app <span class="note">(on this phone only; tap the button to stop)</span></span></label>
         <label><input type="checkbox" id="optMusic"> <span>Music mode <span class="note">(no noise filter or volume leveling; best for beats and instruments)</span></span></label>
       </div>
     </div>
@@ -103,12 +112,6 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
       <audio id="donePlay" controls preload="metadata"></audio>
       <div class="btns" id="doneBtns"></div>
     </div>
-    <details class="card" id="installTip">
-      <summary style="cursor:pointer;font-weight:700">Put this on your home screen (one tap to start)</summary>
-      <p><b>iPhone:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>.</p>
-      <p><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>. <button class="btn sm hide" type="button" id="installBtn">Install now</button></p>
-      <p class="note">Recordings stay on this phone until you share or save them. Keep the screen on while recording; most phones pause the mic when the screen locks or you switch apps. Anything recorded up to that point is kept.</p>
-    </details>
   </section>
 
   <!-- DICTATE -->
@@ -134,7 +137,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     </div>
   </section>
 </main>
-<footer>Recordings are kept in this browser on this device. <b>Share</b> sends the audio and a words file to Drive, Files, email or any app you pick. Live words use your phone’s own speech service (Apple or Google), not Bridgehead.</footer>
+<footer><button class="btn sm hide" type="button" id="installShow" style="margin:0 0 8px">Install the app</button><br>Recordings are kept in this browser on this device. <b>Share</b> sends the audio and a words file to Drive, Files, email or any app you pick. Live words use your phone’s own speech service (Apple or Google), not Bridgehead.</footer>
 
 <script src="/recorder-kit/bh-recorder.js"></script>
 <script>
@@ -331,14 +334,37 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
 
   /* ---------- home screen + offline ---------- */
   var deferred = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('installBtn').classList.remove('hide'); });
-  $('installBtn').addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred = null; this.classList.add('hide'); });
-  try { if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('installTip').classList.add('hide'); } catch (e) {}
+  var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var installed = false;
+  try { installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+  if (isIos) { $('instIos').classList.remove('hide'); $('instAnd').classList.add('hide'); }
+  function showInstall(on) { $('installCard').classList.toggle('hide', !on); $('installShow').classList.toggle('hide', on || installed); }
+  if (!installed) showInstall(lsGet('bh_rec_install') !== 'hide');
+  $('installHide').addEventListener('click', function () { lsSet('bh_rec_install', 'hide'); showInstall(false); });
+  $('installShow').addEventListener('click', function () { lsSet('bh_rec_install', ''); showInstall(true); window.scrollTo(0, 0); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('installBtn').classList.remove('hide'); $('instAndTxt').classList.add('hide'); });
+  $('installBtn').addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    var d = deferred; deferred = null;
+    try { d.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { installed = true; showInstall(false); } }, function () {}); } catch (e) {}
+  });
+  window.addEventListener('appinstalled', function () { installed = true; showInstall(false); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/recorder-sw.js', { scope: '/recorder' }).catch(function () {}); } catch (e) {} }
 
-  /* shortcuts: /recorder?tab=dictate or /recorder?tab=saved */
-  if (/[?&]tab=dictate\b/.test(location.search)) tab('tDic');
-  if (/[?&]tab=saved\b/.test(location.search)) tab('tLib');
+  /* shortcuts: /recorder?tab=dictate, /recorder?tab=saved, /recorder?record=1 (Record now) */
+  var wantTab = /[?&]tab=(dictate|saved)\b/.exec(location.search);
+  if (wantTab) tab(wantTab[1] === 'dictate' ? 'tDic' : 'tLib');
+  $('optAuto').checked = lsGet('bh_rec_auto') === 'on';
+  $('optAuto').addEventListener('change', function () { lsSet('bh_rec_auto', this.checked ? 'on' : ''); });
+  var autoGo = !wantTab && R.canRecord() && (/[?&]record=1\b/.test(location.search) || lsGet('bh_rec_auto') === 'on');
+  function autoStart() {
+    if (!autoGo || document.visibilityState !== 'visible') return;
+    autoGo = false;
+    if (rec && rec.state !== 'idle') return;
+    startRec();
+  }
+  if (autoGo) { if (document.visibilityState === 'visible') setTimeout(autoStart, 300); else document.addEventListener('visibilitychange', autoStart); }
 })();
 </script>
 </body>
