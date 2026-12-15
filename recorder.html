@@ -15,6 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recorder">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="/recorder-kit/words/bh-words.js"></script>
 <script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;--rec:#c62828;color-scheme:light}
@@ -111,7 +112,9 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
       <h2 id="doneName"></h2>
       <p class="note" id="doneMeta"></p>
       <audio id="donePlay" controls preload="metadata"></audio>
+      <div class="live hide" id="doneWords" style="margin:0 0 10px"></div>
       <div class="btns" id="doneBtns"></div>
+      <p class="note hide" id="doneWordsMsg" role="status" style="margin:8px 0 0"></p>
     </div>
   </section>
 
@@ -138,7 +141,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     </div>
   </section>
 </main>
-<footer><button class="btn sm hide" type="button" id="installShow" style="margin:0 0 8px">Install the app</button><br>Recordings are kept in this browser on this device. <b>Share</b> sends the audio and a words file to Drive, Files, email or any app you pick. Live words use your phone’s own speech service (Apple or Google), not Bridgehead.</footer>
+<footer><button class="btn sm hide" type="button" id="installShow" style="margin:0 0 8px">Install the app</button><br>Recordings are kept in this browser on this device. <b>Share</b> sends the audio and a words file to Drive, Files, email or any app you pick. Live words use your phone’s own speech service (Apple or Google), not Bridgehead. <b>Get words</b> works on this phone only: the speech engine downloads once (about 56 MB) and the audio is never sent anywhere.</footer>
 
 <script src="/recorder-kit/bh-recorder.js"></script>
 <script>
@@ -150,7 +153,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
   function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) txt(e, s); return e; }
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
-  function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function size(n) { return n > 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   var isAndroid = /Android/i.test(navigator.userAgent);
 
   /* theme */
@@ -180,6 +183,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     box.innerHTML = '';
     function b(label, cls, fn) { var x = mk('button', 'btn sm' + (cls ? ' ' + cls : ''), label); x.type = 'button'; x.addEventListener('click', function () { fn(x); }); box.appendChild(x); return x; }
     b('Share audio + words', 'p', function () { shareFiles([audioFile(meta, blob), wordsFile(meta)], meta.label).catch(function () { alert('Sharing didn’t work here. Use the Save buttons.'); }); });
+    if (window.BHWords && BHWords.supported()) b((meta.transcript || []).length ? 'Get words again' : 'Get words', '', function (x) { if (x._stop) x._stop(); else getWords(meta, blob, x, after); });
     b('Save audio', '', function () { download(blob, audioFile(meta, blob).name); });
     b('Save words', '', function () { download(new Blob([R.transcriptText(meta)], { type: 'text/plain' }), wordsFile(meta).name); });
     b('Save as WAV', '', function (x) {
@@ -202,7 +206,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
   var canWords = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   if (!R.canRecord()) { $('noRec').classList.remove('hide'); $('recBtn').disabled = true; }
   if (!canWords) { $('optWords').disabled = true; txt($('wordsNote'), '(this browser has no speech to text; hand the file to Claude instead)'); }
-  else txt($('wordsNote'), '(off to start, so the recording stays on this phone. To add it back, tick this box; it stays on until you untick it. When on, your phone sends the sound to Apple or Google to turn it into words.' + (isAndroid ? ' On Android the words and the recording can fight over the mic; if the audio comes out silent, turn this off.' : '') + ')');
+  else txt($('wordsNote'), '(off to start, so the recording stays on this phone. To add it back, tick this box; it stays on until you untick it. When on, your phone sends the sound to Apple or Google to turn it into words.' + (isAndroid ? ' On Android the words and the recording can fight over the mic; if the audio comes out silent, turn this off.' : '') + ' For words with nothing sent anywhere, leave this off and tap Get words after you stop.)');
   $('optWords').checked = canWords && lsGet('bh_rec_words') === 'on';
   $('optMusic').checked = lsGet('bh_rec_music') === 'on';
   $('optWords').addEventListener('change', function () { lsSet('bh_rec_words', this.checked ? 'on' : 'off'); });
@@ -241,7 +245,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
           onFinal: function (t) { var at = rec ? rec.elapsed() : 0; liveLines.push({ t: at, text: t }); if (rec) rec.addWords(t, at); interim = ''; paintLive(); },
           onInterim: function (t) { interim = t; paintLive(); },
           onError: function (m) {
-            txt($('liveErr'), m + ' The audio keeps recording. For words on this phone, use the Dictate tab (words only, no audio), or share this recording to your Drive folder and ask Claude for the words.');
+            txt($('liveErr'), m + ' The audio keeps recording. When you stop, tap Get words to make the words on this phone, with nothing sent anywhere.');
             $('liveErr').classList.remove('hide');
           }
         });
@@ -259,6 +263,42 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     if (rec.state === 'recording') { rec.pause(); if (dic) dic.stop(); txt($('recMsg'), 'Paused.'); }
     else if (rec.state === 'paused') { rec.resume(); if (dic) dic.start(); txt($('recMsg'), 'Recording.'); }
   });
+  /* ---------- Get words: made on this phone, nothing uploaded ---------- */
+  function getWords(meta, blob, btn, after) {
+    var W = window.BHWords;
+    if (!W || !W.supported()) { alert('This browser can’t make words on the phone. Use Chrome or Safari, updated.'); return; }
+    if (W.busy()) { alert('Words are already being made for another recording. Wait for that one to finish.'); return; }
+    if ((meta.ms || 0) > W.MAX_MS) { alert('Get words works on recordings up to 30 minutes. For a longer one, share it to your Drive folder and ask Claude for the words.'); return; }
+    W.downloaded().then(function (have) {
+      if (!have && lsGet('bh_words_dl') !== 'yes' && !confirm('Get words turns this recording into words on this phone. Nothing is uploaded.\n\nThe first time, the phone downloads the speech engine from bridgeheadlink.com (about ' + W.DOWNLOAD_MB + ' MB, one time). Use Wi-Fi if your data is limited. After that it works with no signal.\n\nStart now?')) return;
+      if ((meta.transcript || []).length && !confirm('This recording already has words. Replace them with new words made on this phone?')) return;
+      var label = btn.textContent, msg = $('doneWordsMsg'), onDone = !$('doneCard').classList.contains('hide') && $('doneBtns').contains(btn);
+      var wake = null;
+      try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (x) { wake = x; }, function () {}); } catch (e) {}
+      function say(s) { txt(btn, s); if (onDone) { msg.classList.remove('hide'); txt(msg, s === label ? '' : s + ' Keep this screen open. Tap the button to stop.'); } }
+      function end() { btn._stop = null; try { if (wake) wake.release(); } catch (e) {} }
+      btn.disabled = false; say('Starting…');
+      btn._stop = function () { W.cancel(); };
+      W.run(blob, {
+        onProgress: function (p) {
+          if (p.stage === 'download') say(p.total ? 'Getting engine ' + Math.min(99, Math.round(p.loaded / p.total * 100)) + '%' : 'Starting…');
+          else if (p.stage === 'words') say('Words ' + (p.done + 1) + ' of ' + p.of + '…');
+        }
+      }).then(function (lines) {
+        end(); lsSet('bh_words_dl', 'yes');
+        if (!lines.length) { say(label); if (onDone) { msg.classList.remove('hide'); txt(msg, 'No words heard in this one (music only or very quiet). Nothing changed.'); } else alert('No words heard in this one (music only or very quiet). Nothing changed.'); return; }
+        return R.setTranscript(meta.id, lines).then(function () {
+          meta.transcript = lines;
+          if (onDone) { msg.classList.remove('hide'); txt(msg, 'Words ready ✓ Made on this phone. Check names and numbers before you rely on them.'); }
+          if (after) after();
+        });
+      }, function (e) {
+        end(); say(label);
+        var m = e && e.message === 'cancelled' ? 'Stopped. The recording is fine; tap Get words to try again.' : 'Couldn’t make words on this phone: ' + ((e && e.message) || 'unknown problem') + ' The recording is safe.';
+        if (onDone) { msg.classList.remove('hide'); txt(msg, m); } else alert(m);
+      });
+    });
+  }
   var doneUrl = '';
   function showDone(r) {
     $('lvl').style.width = '0';
@@ -268,8 +308,16 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
     doneUrl = URL.createObjectURL(r.blob); $('donePlay').src = doneUrl;
     function paint() { txt($('doneName'), R.fileName(meta.created, meta.label, meta.ext)); }
     paint();
-    txt($('doneMeta'), R.clock(meta.ms) + ' long · ' + size(r.blob.size) + ' · ' + (meta.transcript.length ? meta.transcript.length + ' lines of words' : 'no live words'));
-    actionButtons($('doneBtns'), meta, r.blob, function (gone) { if (gone) { $('doneCard').classList.add('hide'); } else paint(); countLib(); });
+    function paintWords() {
+      var n = (meta.transcript || []).length;
+      txt($('doneMeta'), R.clock(meta.ms) + ' long · ' + size(r.blob.size) + ' · ' + (n ? n + (n === 1 ? ' line' : ' lines') + ' of words' : 'no words yet'));
+      $('doneWords').classList.toggle('hide', !n);
+      txt($('doneWords'), n ? meta.transcript.map(function (l) { return '[' + R.clock(l.t) + '] ' + l.text; }).join('\n') : '');
+    }
+    paintWords();
+    $('doneWordsMsg').classList.add('hide');
+    function redo(gone) { if (gone) { $('doneCard').classList.add('hide'); return; } paint(); paintWords(); actionButtons($('doneBtns'), meta, r.blob, redo); countLib(); }
+    actionButtons($('doneBtns'), meta, r.blob, redo);
     $('doneCard').classList.remove('hide');
     txt($('recMsg'), 'Saved ✓  Share it to your Drive folder when you want Claude to have it.');
     $('label').value = '';
@@ -297,6 +345,7 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
   /* ---------- saved ---------- */
   var urls = [];
   function countLib() { R.list().then(function (all) { txt($('libN'), all.length ? '(' + all.length + ')' : ''); }, function () {}); }
+  var libOpen = '';
   function loadLib() {
     urls.forEach(URL.revokeObjectURL); urls = [];
     var box = $('libList'); box.innerHTML = '';
@@ -319,10 +368,11 @@ footer{max-width:720px;margin:0 auto;padding:4px 16px 32px;font-size:14px;color:
             var a = mk('audio'); a.controls = true; a.preload = 'metadata'; a.src = u; body.appendChild(a);
             if ((x.meta.transcript || []).length) { var w = mk('details'); w.appendChild(mk('summary', 'note', 'Words')); w.appendChild(mk('div', 'live', R.transcriptText(x.meta))); body.appendChild(w); }
             var bt = mk('div', 'btns'); body.appendChild(bt);
-            actionButtons(bt, x.meta, x.blob, function () { loadLib(); countLib(); });
+            actionButtons(bt, x.meta, x.blob, function (gone) { libOpen = gone ? '' : m.id; loadLib(); countLib(); });
           });
         });
         box.appendChild(d);
+        if (libOpen && m.id === libOpen) { libOpen = ''; d.open = true; }
       });
       R.usage().then(function (u) { if (u && u.usage != null) txt($('libUse'), 'Using ' + size(u.usage) + (u.quota ? ' of about ' + size(u.quota) + ' this browser allows.' : '.')); });
     }, function () { txt($('libMsg'), 'This browser blocked local storage (private browsing does this). Recordings can still be shared right after you stop.'); });

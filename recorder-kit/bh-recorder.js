@@ -190,7 +190,7 @@
     out.push('Recorded ' + new Date(meta.created).toString().replace(/ GMT.*$/, '') + (meta.ms ? ' · ' + clock(meta.ms) + ' long' : ''));
     if (meta.status === 'recovered') out.push('This recording was cut off and recovered. The end may be missing.');
     out.push('');
-    if (!lines.length) out.push('(No live words for this one. Hand the audio file to Claude for a transcript.)');
+    if (!lines.length) out.push('(No words for this one yet. Tap Get words in the Recorder to make them on the phone, or hand the audio file to Claude.)');
     lines.forEach(function (l) { out.push('[' + clock(l.t) + '] ' + l.text); });
     return out.join('\n') + '\n';
   }

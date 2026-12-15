@@ -1,8 +1,11 @@
 /* Bridgehead Recorder offline helper. Scope: /recorder only. Keeps the page and the kit
    on the phone so the recorder opens with no signal. Recordings themselves live in IndexedDB,
-   never in this cache. */
-var CACHE = 'bh-recorder-v2';
-var FILES = ['/recorder', '/recorder-kit/bh-recorder.js', '/recorder.webmanifest', '/recorder-icon-192.png', '/recorder-icon-512.png', '/recorder-apple-touch-icon.png', '/favicon.png'];
+   never in this cache. Get words keeps its speech engine in a separate store, bh-words-m1. */
+var CACHE = 'bh-recorder-v3';
+var FILES = ['/recorder', '/recorder-kit/bh-recorder.js', '/recorder.webmanifest', '/recorder-icon-192.png', '/recorder-icon-512.png', '/recorder-apple-touch-icon.png', '/favicon.png', '/recorder-kit/words/bh-words.js'];
+// Kept once used, not downloaded up front: the Get words engine starter. The engine and
+// model themselves are kept by the engine in its own browser store (bh-words-m1).
+var LATER = ['/recorder-kit/words/words-worker.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
@@ -13,7 +16,7 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   var key = u.pathname === '/recorder' || u.pathname === '/recorder.html' ? '/recorder' : u.pathname;
-  if (FILES.indexOf(key) < 0) return;
+  if (FILES.indexOf(key) < 0 && LATER.indexOf(key) < 0) return;
   // network first so updates land; cache when offline
   e.respondWith(fetch(e.request).then(function (r) {
     if (r && r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); }
