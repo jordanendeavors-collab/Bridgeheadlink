@@ -9,13 +9,51 @@
   "background_color": "#061a1d",
   "theme_color": "#004C54",
   "icons": [
-    { "src": "/recorder-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/recorder-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/recorder-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/recorder-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/recorder-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/recorder-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/recorder-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Record now", "short_name": "Record", "url": "/recorder?record=1", "icons": [{ "src": "/recorder-icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Dictate", "url": "/recorder?tab=dictate" },
-    { "name": "Saved recordings", "url": "/recorder?tab=saved" }
+    {
+      "name": "Record now",
+      "short_name": "Record",
+      "url": "/recorder?record=1",
+      "icons": [
+        {
+          "src": "/recorder-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Dictate",
+      "url": "/recorder?tab=dictate"
+    },
+    {
+      "name": "Saved recordings",
+      "url": "/recorder?tab=saved"
+    }
   ]
 }

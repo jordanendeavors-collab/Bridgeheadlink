@@ -1,8 +1,8 @@
 /* Bridgehead Scan offline helper. Scope: /scan only. Keeps the page, its icons and the
    text reader on the phone so Scan opens with no signal. Pictures, locked files and keys are
    never put in this cache; sending still needs signal. */
-var CACHE = 'bh-scan-v1';
-var SHELL = ['/scan', '/scan.webmanifest', '/scan-icon-192.png', '/scan-icon-512.png', '/scan-apple-touch-icon.png', '/favicon.png'];
+var CACHE = 'bh-scan-v2';
+var SHELL = ['/scan', '/scan.webmanifest', '/scan-icon-192.png', '/scan-icon-512.png', '/scan-apple-touch-icon.png', '/scan-maskable-192.png', '/scan-maskable-512.png', '/scan-favicon.svg', '/scan-favicon-32.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });
