@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Bridgehead · Voicemail inbox</title>
@@ -37,6 +37,7 @@ input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border
 .rows .r{padding:12px 0;border-bottom:1px solid var(--line)}.rows .r:last-child{border:0}
 .rows .hd{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 audio{width:100%;margin:8px 0}
+.words{white-space:pre-wrap;background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px;line-height:1.45}
 footer{max-width:760px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -71,10 +72,11 @@ footer{max-width:760px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:
     <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" id="refresh">Refresh</button></div>
   </section>
 </main>
-<footer>Messages are locked on the caller’s device before upload and delete on schedule. The private key never leaves this device unlocked. Downloaded audio is not locked: keep it somewhere private and delete it when done.</footer>
+<footer>Messages are locked on the caller’s device before upload and delete on schedule. The private key never leaves this device unlocked. Get words turns a message into words on this device; nothing is uploaded and the words are not kept here. Downloaded audio and saved words are not locked: keep them somewhere private and delete them when done.</footer>
 
 <script src="/recorder-kit/bh-recorder.js"></script>
 <script src="/recorder-kit/bh-lock.js"></script>
+<script src="/recorder-kit/words/bh-words.js"></script>
 <script>
 var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPGH0jIOGIiQ41VMPK3haYgeOCfKbENzLTeHifsSwZOhk8Ae0uDNw/exec';
 (function () {
@@ -127,6 +129,39 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
   function audioBlob(o) { var u = L.unb64(o.audio); return new Blob([u], { type: (o.mime || 'audio/webm').split(';')[0] }); }
   function download(blob, name) { var u = URL.createObjectURL(blob), a = mk('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 8000); }
 
+  // Get words: speech to text made on this device (recorder-kit/words). Words show while the message is open; they are not stored.
+  function vmWords(blob, ms, btn, box, msg, done) {
+    var W = window.BHWords;
+    if (!W || !W.supported()) { alert('This browser can’t make words on the device. Use Chrome or Safari, updated.'); return; }
+    if (W.busy()) { alert('Words are already being made for another message. Wait for that one to finish.'); return; }
+    if ((ms || 0) > W.MAX_MS) { alert('Get words works on messages up to 30 minutes.'); return; }
+    W.downloaded().then(function (have) {
+      if (!have && lsGet('bh_words_dl') !== 'm2' && !confirm('Get words turns this message into words on this device. Nothing is uploaded.\n\nThe first time, the device downloads the speech engine from bridgeheadlink.com (about ' + W.DOWNLOAD_MB + ' MB, one time). Use Wi-Fi if your data is limited. After that it works with no signal.\n\nStart now?')) return;
+      var label = btn.textContent, wake = null;
+      try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (x) { wake = x; }, function () {}); } catch (e) {}
+      function say(s) { txt(btn, s); msg.classList.remove('hide'); txt(msg, s === label ? '' : s + ' Keep this screen open. Tap the button to stop.'); }
+      function end() { btn._stop = null; try { if (wake) wake.release(); } catch (e) {} }
+      say('Starting…');
+      btn._stop = function () { W.cancel(); };
+      W.run(blob, {
+        onProgress: function (p) {
+          if (p.stage === 'download') say(p.total ? 'Getting engine ' + Math.min(99, Math.round(p.loaded / p.total * 100)) + '%' : 'Starting…');
+          else if (p.stage === 'words') say('Words ' + (p.done + 1) + ' of ' + p.of + '…');
+        }
+      }).then(function (lines) {
+        end(); lsSet('bh_words_dl', 'm2'); txt(btn, 'Get words again');
+        if (!lines.length) { txt(msg, 'No words heard in this message (very quiet or no talking).'); return; }
+        box.classList.remove('hide');
+        txt(box, lines.map(function (l) { return '[' + R.clock(l.t) + '] ' + l.text; }).join('\n'));
+        txt(msg, 'Words ready ✓ Made on this device and not kept here. Check names and numbers before you rely on them.');
+        done(lines);
+      }, function (e) {
+        end(); txt(btn, label);
+        txt(msg, e && e.message === 'cancelled' ? 'Stopped. Tap Get words to try again.' : 'Couldn’t make words on this device: ' + ((e && e.message) || 'unknown problem'));
+      });
+    });
+  }
+
   function loadList() {
     var box = $('list'); box.innerHTML = ''; txt($('inMsg'), 'Loading…');
     api({ action: 'admin_vms', s: aSess() }).then(function (d) {
@@ -152,6 +187,22 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
             var dl = mk('button', 'btn sm', 'Download audio'); dl.type = 'button'; dl.style.marginTop = '8px';
             dl.addEventListener('click', function () { download(b, R.fileName(Date.parse(o.created) || Date.now(), 'Voicemail ' + (o.name || r.fromLabel), R.extFor(o.mime))); });
             body.appendChild(dl);
+            var gw = mk('button', 'btn sm', 'Get words'); gw.type = 'button'; gw.style.margin = '8px 0 0 8px';
+            var sw = mk('button', 'btn sm hide', 'Save words'); sw.type = 'button'; sw.style.margin = '8px 0 0 8px';
+            var wbox = mk('div', 'words hide'), wmsg = mk('p', 'note hide'); wmsg.setAttribute('role', 'status');
+            var words = [];
+            gw.addEventListener('click', function () {
+              if (gw._stop) { gw._stop(); return; }
+              if (words.length && !confirm('Make the words again for this message?')) return;
+              vmWords(b, (r.secs || 0) * 1000, gw, wbox, wmsg, function (lines) { words = lines; sw.classList.remove('hide'); });
+            });
+            sw.addEventListener('click', function () {
+              var when = Date.parse(o.created) || Date.now();
+              var head = ['Voicemail from ' + (o.name || r.fromLabel || 'a caller'), 'Received ' + (r.received || new Date(when).toString().replace(/ GMT.*$/, '')), 'Words made on this device. Check names and numbers.', ''];
+              var t = head.concat(words.map(function (l) { return '[' + R.clock(l.t) + '] ' + l.text; })).join('\n') + '\n';
+              download(new Blob([t], { type: 'text/plain' }), R.fileName(when, 'Voicemail words ' + (o.name || r.fromLabel), 'txt'));
+            });
+            body.appendChild(gw); body.appendChild(sw); body.appendChild(wmsg); body.appendChild(wbox);
             op.classList.add('hide');
           }).catch(function () { alert('Could not open that message. It may be locked to a different key, or already deleted.'); txt(op, 'Open'); op.disabled = false; });
         });

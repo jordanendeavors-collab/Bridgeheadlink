@@ -1,14 +1,15 @@
 /* Bridgehead Recorder: Get words.
    Turns a saved recording into words on this phone. The audio is never uploaded.
-   The speech engine (Whisper tiny, about 56 MB with its runtime) downloads once from
-   this site, is kept in the browser, and then works with no signal.
+   The speech engine (Moonshine tiny, about 43 MB with its runtime) downloads once from
+   this site, is kept on the phone, and then works with no signal. No other server is used.
 
    Use:
      BHWords.supported()                      -> true or false
-     BHWords.run(blob, { maxMs, onProgress, onPart }) -> Promise of [{ t: ms, text }]
+     BHWords.run(blob, { maxMs, onProgress, onPart }) -> Promise of [{ t: start ms, e: end ms, text }]
        onProgress({ stage: 'download', loaded, total }) or ({ stage: 'words', done, of })
      BHWords.cancel()                         stops a run (the promise rejects with 'cancelled')
      BHWords.DOWNLOAD_MB                      size of the one-time download
+     BHWords.decode16k(blob)                  -> Promise of Float32Array, 16 kHz mono (no engine needed)
 */
 (function (root) {
   'use strict';
@@ -73,7 +74,7 @@
           var m = e.data || {};
           if (done) return;
           if (m.type === 'progress' && opt.onProgress) opt.onProgress(m);
-          else if (m.type === 'part' && opt.onPart) opt.onPart({ t: m.t, text: m.text });
+          else if (m.type === 'part' && opt.onPart) opt.onPart({ t: m.t, e: m.e, text: m.text });
           else if (m.type === 'done') { done = true; w.terminate(); resolve(m.lines || []); }
           else if (m.type === 'error') { done = true; w.terminate(); reject(new Error(m.message || 'The speech engine stopped.')); }
         };
@@ -90,9 +91,9 @@
   function downloaded() {
     try {
       if (!root.caches) return Promise.resolve(null);
-      return root.caches.open('bh-words-m1').then(function (c) { return c.keys(); }).then(function (k) { return k.length >= 9; }, function () { return null; });
+      return root.caches.open('bh-words-m2').then(function (c) { return c.keys(); }).then(function (k) { return k.length >= 3; }, function () { return null; });
     } catch (e) { return Promise.resolve(null); }
   }
 
-  root.BHWords = { supported: supported, run: run, cancel: cancel, downloaded: downloaded, busy: function () { return !!current; }, DOWNLOAD_MB: 56, MAX_MS: MAX_MS };
+  root.BHWords = { supported: supported, run: run, cancel: cancel, downloaded: downloaded, busy: function () { return !!current; }, decode16k: decode16k, RATE: RATE, DOWNLOAD_MB: 43, MAX_MS: MAX_MS };
 })(typeof window !== 'undefined' ? window : this);

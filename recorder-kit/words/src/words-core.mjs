@@ -47,7 +47,3 @@ export function collapseRepeats(text) {
   }
   return w.join(' ');
 }
-export function genOptions(piece, sr = 16000) {
-  const sec = piece.length / sr;
-  return { language: 'en', task: 'transcribe', max_new_tokens: Math.min(220, Math.ceil(sec * 6) + 16) };
-}
