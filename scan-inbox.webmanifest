@@ -1,0 +1,15 @@
+{
+  "name": "Bridgehead Scan Inbox",
+  "short_name": "Scan Inbox",
+  "description": "Open and unlock client scans. Your key stays on this device.",
+  "id": "/scan-inbox",
+  "start_url": "/scan-inbox",
+  "scope": "/scan-inbox",
+  "display": "standalone",
+  "background_color": "#061a1d",
+  "theme_color": "#004C54",
+  "icons": [
+    { "src": "/scan-inbox-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/scan-inbox-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

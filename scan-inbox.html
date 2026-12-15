@@ -3,12 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Bridgehead · Scan inbox</title>
 <meta name="theme-color" content="#004C54">
 <link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/scan-inbox-apple-touch-icon.png">
+<link rel="manifest" href="/scan-inbox.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scan Inbox">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>try{var t=localStorage.getItem('bh_site_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root{--bg:#f4f7f6;--card:#ffffff;--ink:#0f2326;--mute:#4f5f62;--line:#d6e0df;--chip:#e9f1ef;--brand:#004C54;--accent:#B6D63C;--btn:#004C54;--btnInk:#ffffff;--link:#00626c;--bad:#b3261e;--good:#2e7d3a;color-scheme:light}
@@ -121,6 +127,12 @@ footer{max-width:860px;margin:0 auto;padding:8px 16px 32px;font-size:14px;color:
     <a class="btn p" href="/admin">Go to admin sign-in</a>
     <p class="note" style="margin-top:10px">You can still open a locked file you saved on this device:</p>
     <label class="btn sm" style="margin:0;color:var(--ink)">Open a locked file<input type="file" id="localFile2" accept=".bhscan,.json,application/json" class="hide"></label>
+  </section>
+  <section class="card hide" id="installCard">
+    <h2>Put the inbox on your home screen</h2>
+    <p class="note" style="margin-top:0">One tap opens it. It also opens with no signal, for locked files saved on this device.</p>
+    <p><b>iPhone:</b> in Safari tap Share, then <b>Add to Home Screen</b>. The home-screen app keeps its own storage, so load your key backup and sign in once inside the app.</p>
+    <p><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Install app</b>. <button class="btn sm hide" type="button" id="installBtn">Install now</button></p>
   </section>
 </main>
 <footer>Scans are locked on the client’s phone before upload (RSA-OAEP 4096 + AES-256-GCM). The private key never leaves this device unlocked. <a href="/scan">Client scan page</a></footer>
@@ -297,6 +309,13 @@ var PORTAL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLCGOcGee6oQPUPG
 
   /* start */
   if (!(window.crypto && crypto.subtle)) { document.querySelector('main').innerHTML = '<section class="card"><h1>This browser can’t open scans</h1><p>Use an updated Chrome or Safari over https.</p></section>'; return; }
+  var asApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var deferred = null;
+  if (!asApp) $('installCard').classList.remove('hide');
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('installBtn').classList.remove('hide'); });
+  $('installBtn').addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $('installBtn').classList.add('hide'); }); });
+  window.addEventListener('appinstalled', function () { $('installCard').classList.add('hide'); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/scan-inbox-sw.js', { scope: '/scan-inbox' }).catch(function () {}); } catch (e) {} }
   if (readStored()) startUnlock(); else show('vMake');
 })();
 </script>

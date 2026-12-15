@@ -178,10 +178,17 @@ input[type=range]{width:100%}
       </div>
     </section>
 
+    <section class="card hide" id="queueCard">
+      <h2>Waiting to send</h2>
+      <p class="note" style="margin-top:0">Already locked on this phone. They send by themselves when you have signal and Scan is open.</p>
+      <div id="queue"></div>
+      <p class="note" id="queueMsg" aria-live="polite"></p>
+    </section>
+
     <section class="card hide" id="installCard">
       <h2>Put Scan on your home screen</h2>
       <p class="note" style="margin-top:0">One tap opens it straight to the camera next time, even with no signal. Sending still needs signal.</p>
-      <p><b>iPhone:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>.</p>
+      <p><b>iPhone:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>. The home-screen app keeps its own storage, so sign in once inside the app.</p>
       <p><b>Android:</b> in Chrome tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>. <button class="btn sm hide" type="button" id="installBtn">Install now</button></p>
     </section>
 
@@ -538,6 +545,47 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
   function fileName(ext) { var l = ($('label').value || 'Bridgehead scan').replace(/[^\w \-]+/g, '').trim().slice(0, 60) || 'Bridgehead scan'; return l + ' ' + new Date().toISOString().slice(0, 10) + ext; }
   $('saveCopy').addEventListener('click', function () { pageJpegs().then(function (j) { download(makePdf(j), fileName('.pdf'), 'application/pdf'); }); });
 
+  /* ---------- send later (no signal) ----------
+     Only the locked file is kept, plus page count, kind and delete choice. The phone cannot open it. */
+  var QDB = 'bh_scan_queue', qBusy = false;
+  function qOpen() { return new Promise(function (ok, no) { try { var r = indexedDB.open(QDB, 1); r.onupgradeneeded = function () { r.result.createObjectStore('out', { keyPath: 'id' }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; } catch (e) { no(e); } }); }
+  function qTx(mode, fn) { return qOpen().then(function (db) { return new Promise(function (ok, no) { var t = db.transaction('out', mode), st = t.objectStore('out'), res; var q = fn(st); if (q) q.onsuccess = function () { res = q.result; }; t.oncomplete = function () { db.close(); ok(res); }; t.onerror = t.onabort = function () { db.close(); no(t.error); }; }); }); }
+  function qAll() { return qTx('readonly', function (st) { return st.getAll(); }).then(function (a) { return (a || []).sort(function (x, y) { return x.created < y.created ? -1 : 1; }); }).catch(function () { return []; }); }
+  function qAdd(item) { return qTx('readwrite', function (st) { return st.put(item); }); }
+  function qDel(id) { return qTx('readwrite', function (st) { return st.delete(id); }); }
+  function when(iso) { try { return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return iso; } }
+  function drawQueue() {
+    if (DEMO) return Promise.resolve();
+    return qAll().then(function (items) {
+      var box = $('queue'); box.innerHTML = ''; $('queueCard').classList.toggle('hide', !items.length);
+      items.forEach(function (it) {
+        var row = mk('div', 'r'); row.appendChild(mk('span', '', it.pages + ' page' + (it.pages == 1 ? '' : 's') + ' · ' + it.kind + ' · locked ' + when(it.created)));
+        var go = mk('button', 'btn sm', 'Send now'); go.type = 'button'; go.addEventListener('click', function () { flushQueue(true); });
+        var del = mk('button', 'btn sm', 'Remove'); del.type = 'button'; del.addEventListener('click', function () { if (!confirm('Remove this locked file from this phone? It has not been sent.')) return; qDel(it.id).then(drawQueue); });
+        row.appendChild(go); row.appendChild(del); box.appendChild(row);
+      });
+    });
+  }
+  function flushQueue(byHand) {
+    if (DEMO || qBusy || !sess()) return Promise.resolve();
+    if (navigator.onLine === false) { if (byHand) txt($('queueMsg'), 'Still no signal. It will send when signal comes back.'); return Promise.resolve(); }
+    qBusy = true;
+    return qAll().then(function (items) {
+      var sent = 0;
+      return items.reduce(function (p, it) {
+        return p.then(function (stop) {
+          if (stop) return true;
+          return api({ action: 'scan_put', s: sess(), kind: it.kind, pages: it.pages, days: it.days, data: it.data }).then(function (d) {
+            if (d.ok) { sent++; return qDel(it.id).then(function () { return false; }); }
+            if (d.error === 'signed out') { txt($('queueMsg'), 'Sign in again to send what is waiting.'); return true; }
+            txt($('queueMsg'), d.error === 'busy' ? 'Lots of uploads this hour. It will try again later.' : 'One file could not be sent. Tap Send now to try again, or Remove it.'); return true;
+          }, function () { txt($('queueMsg'), 'Signal dropped. It will try again.'); return true; });
+        });
+      }, Promise.resolve(false)).then(function () { if (sent) { txt($('queueMsg'), 'Sent ' + sent + ' waiting file' + (sent == 1 ? '' : 's') + '. Only Wayne can open them.'); loadMine(); } });
+    }).then(function () { qBusy = false; return drawQueue(); }, function () { qBusy = false; });
+  }
+  window.addEventListener('online', function () { flushQueue(false); });
+
   /* ---------- lock and send ---------- */
   $('sendBtn').addEventListener('click', function () {
     if (!pages.length || sending) return;
@@ -550,13 +598,19 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
       return lockBundle(bundle).then(function (locked) { lastLocked = locked; return { locked: locked, bundle: bundle }; });
     }).then(function (r) {
       if (DEMO) { txt($('sendMsg'), 'Locked on this phone (' + Math.round(r.locked.length / 1024) + ' KB). Practice mode, so nothing was sent.'); $('demoOut').classList.remove('hide'); txt($('demoPeek'), r.locked.slice(0, 260) + '…'); return; }
-      txt(b, 'Sending…');
       if (r.locked.length > 15 * 1024 * 1024) throw new Error('big');
+      var item = { id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), created: new Date().toISOString(), kind: r.bundle.kind, pages: r.bundle.pages.length, days: Number($('days').value), data: r.locked };
+      function keepForLater() {
+        return qAdd(item).then(function () { txt($('sendMsg'), 'No signal, so it is locked and saved on this phone. It sends by itself when signal comes back and Scan is open.'); resetAll(true); drawQueue(); },
+          function () { txt($('sendMsg'), 'No signal, and this phone would not save it for later. Try again when you have signal.'); });
+      }
+      if (navigator.onLine === false) return keepForLater();
+      txt(b, 'Sending…');
       return api({ action: 'scan_put', s: sess(), kind: r.bundle.kind, pages: r.bundle.pages.length, days: Number($('days').value), data: r.locked }).then(function (d) {
         if (d.ok) { txt($('sendMsg'), 'Sent and locked. Only Wayne can open it. Bridgehead deletes it on ' + (d.deleteAfter || 'the date you picked') + '.'); resetAll(true); loadMine(); }
         else if (d.error === 'signed out') { show('vSign'); }
         else txt($('sendMsg'), d.error === 'busy' ? 'Lots of uploads this hour. Try again later.' : d.error === 'too big' ? 'That is too big for one send. Send fewer pages at a time.' : 'Could not send. Try again.');
-      });
+      }, function () { return keepForLater(); });
     }).catch(function (e) { txt($('sendMsg'), e && e.message === 'big' ? 'That is too big for one send. Send fewer pages at a time.' : 'Could not lock or send. Check your signal and try again.'); })
       .then(function () { sending = false; txt(b, 'Lock and send'); drawPages(); });
   });
@@ -608,11 +662,11 @@ var SCAN_PUBLIC_KEY = '';       /* Wayne's public scan key from bridgeheadlink.c
     return api({ action: 'me', s: sess() }).then(function (d) {
       if (!d.ok) { show('vSign'); return; }
       show('vApp'); if (d.name) txt($('hello'), 'Hi ' + String(d.name).split(' ')[0] + '. Take pictures of papers or of the screens you work on. Your phone locks each file before it leaves, and only Wayne can unlock it.');
-      loadMine();
+      loadMine(); drawQueue().then(function () { flushQueue(false); });
     });
   }).catch(function () {
     // no signal: let a signed-in client keep taking pictures; sending waits for signal
-    if (sess() && navigator.onLine === false) { show('vApp'); txt($('hello'), 'No signal right now. You can take pictures and get them ready; sending needs signal.'); return; }
+    if (sess() && navigator.onLine === false) { show('vApp'); txt($('hello'), 'No signal right now. Take pictures and tap Lock and send; the locked file waits on this phone and sends when signal comes back.'); drawQueue(); return; }
     show('vSign');
   });
 })();
